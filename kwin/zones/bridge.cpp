@@ -134,21 +134,30 @@ public Q_SLOTS:
         if (obj.value("epoch").toString() != epoch || obj.value("id").toInteger() != id || obj.value("sequence").toInteger() != sequence) return false;
         const auto a = obj.value("rect").toArray();
         QRectF target;
+        Output *o = nullptr;
         if (a.size() == 4) {
             target = QRectF(a[0].toDouble(), a[1].toDouble(), a[2].toDouble(), a[3].toDouble());
             if (!std::isfinite(target.x()) || !std::isfinite(target.y()) || !std::isfinite(target.width()) || !std::isfinite(target.height()) || target.width() <= 0 || target.height() <= 0) return false;
-            auto *o = workspace()->outputAt(lastPosition);
+            o = workspace()->outputAt(lastPosition);
             if (!o || !QRectF(o->geometry()).contains(target)) return false;
         }
         if (!pending) return true;
         timeout.stop();
-        if (!target.isEmpty() && !window->isInteractiveMove() && !window->isInteractiveResize() && allowed(window)) {
-            const QSizeF size = window->constrainFrameSize(target.size());
-            if (size.width() <= target.width() + .01 && size.height() <= target.height() + .01) {
-                target.setSize(size);
-                window->moveResize(target);
-                qInfo("Waytoys snap id=%lld x=%.1f y=%.1f w=%.1f h=%.1f", id, target.x(), target.y(), target.width(), target.height());
-            } else qInfo("Waytoys snap skipped: window size constraint");
+        if (o && !target.isEmpty() && !window->isInteractiveMove() && !window->isInteractiveResize() && allowed(window)) {
+            // A window whose minimum size exceeds the zone keeps that minimum,
+            // anchored at the zone and pushed back inside the work area.
+            QRectF placed(target.topLeft(), window->constrainFrameSize(target.size()));
+            const bool expanded = placed.width() > target.width() + .01 || placed.height() > target.height() + .01;
+            if (expanded) {
+                const QRectF area = workspace()->clientArea(MaximizeArea, o, VirtualDesktopManager::self()->currentDesktop());
+                if (placed.right() > area.right()) placed.moveRight(area.right());
+                if (placed.bottom() > area.bottom()) placed.moveBottom(area.bottom());
+                if (placed.left() < area.left()) placed.moveLeft(area.left());
+                if (placed.top() < area.top()) placed.moveTop(area.top());
+            }
+            window->moveResize(placed);
+            qInfo("Waytoys snap id=%lld x=%.1f y=%.1f w=%.1f h=%.1f%s", id, placed.x(), placed.y(), placed.width(), placed.height(),
+                  expanded ? " (minimum size larger than zone)" : "");
         }
         cancel("complete");
         return true;

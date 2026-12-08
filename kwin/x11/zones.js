@@ -33,10 +33,21 @@ function request(kind, current) {
         const frame = window.frameGeometry;
         const client = window.clientGeometry;
         const min = window.minSize;
-        if (min && client && (min.width + frame.width - client.width > r[2] + 1 || min.height + frame.height - client.height > r[3] + 1)) return;
+        // A window whose minimum size exceeds the zone keeps that minimum,
+        // anchored at the zone and pushed back inside the monitor.
+        let x = r[0], y = r[1], width = r[2], height = r[3];
+        if (min && client) {
+            width = Math.max(width, min.width + frame.width - client.width);
+            height = Math.max(height, min.height + frame.height - client.height);
+        }
+        if (width > r[2] || height > r[3]) {
+            const area = workspace.clientArea(KWin.FullScreenArea, workspace.screenAt({x: r[0], y: r[1]}), workspace.currentDesktop);
+            x = Math.max(area.x, Math.min(x, area.x + area.width - width));
+            y = Math.max(area.y, Math.min(y, area.y + area.height - height));
+        }
         window.setMaximize(false, false);
         window.tile = null;
-        window.frameGeometry = {x:r[0], y:r[1], width:r[2], height:r[3]};
+        window.frameGeometry = {x:x, y:y, width:width, height:height};
     });
 }
 timer.timeout.connect(function () { if (drag) request("update", drag); });

@@ -1,8 +1,9 @@
 //! Software rendering for native-endian, premultiplied ARGB8888 SHM buffers.
 
 use crate::ui::{RectF, Scene};
+use ab_glyph::{Font as _, FontVec, ScaleFont as _};
 use fontdue::{Font, FontSettings, Metrics};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::error::Error;
 use std::io;
 use std::process::Command;
@@ -18,30 +19,76 @@ struct Glyph {
     coverage: Vec<u8>,
 }
 
+/// Rasterize into fontdue's layout: `ymin` is the bottom edge above the baseline.
+fn rasterize_fallback(font: &FontVec, character: char, pixels: f32) -> Option<Glyph> {
+    let scaled = font.as_scaled(pixels);
+    let id = font.glyph_id(character);
+    let advance_width = scaled.h_advance(id);
+    let Some(outline) = font.outline_glyph(id.with_scale(pixels)) else {
+        // Blank glyphs still advance the pen.
+        return Some(Glyph {
+            metrics: Metrics {
+                advance_width,
+                ..Metrics::default()
+            },
+            coverage: Vec::new(),
+        });
+    };
+    let bounds = outline.px_bounds();
+    let (width, height) = (bounds.width() as usize, bounds.height() as usize);
+    let mut coverage = vec![0; width.checked_mul(height)?];
+    outline.draw(|x, y, c| {
+        if let Some(value) = coverage.get_mut(y as usize * width + x as usize) {
+            *value = (c.clamp(0.0, 1.0) * 255.0).round() as u8;
+        }
+    });
+    Some(Glyph {
+        metrics: Metrics {
+            xmin: bounds.min.x as i32,
+            ymin: -(bounds.max.y as i32),
+            width,
+            height,
+            advance_width,
+            ..Metrics::default()
+        },
+        coverage,
+    })
+}
+
 pub struct Renderer {
     font: Font,
     // The key includes the actual rasterization size, including fractional scale.
     glyphs: HashMap<(char, u32), Glyph>,
+    // Characters the primary face lacks, such as Hangul under an English
+    // locale. Faces are parsed lazily: a CJK collection costs only its bytes,
+    // while eager fontdue parsing would take ~0.5 s and ~300 MiB.
+    fallbacks: Vec<((String, u32), FontVec)>,
+    searched: HashSet<char>,
+}
+
+fn fc_match(pattern: &str) -> Result<(String, u32), Box<dyn Error>> {
+    let output = Command::new("fc-match")
+        .args(["-f", "%{file}\n%{index}\n", pattern])
+        .output()?;
+    if !output.status.success() {
+        return Err(io::Error::other(format!("fc-match could not find {pattern}")).into());
+    }
+    let description = std::str::from_utf8(&output.stdout)?;
+    let mut lines = description.lines();
+    let path = lines
+        .next()
+        .filter(|line| !line.is_empty())
+        .ok_or_else(|| io::Error::other("fc-match returned no font path"))?;
+    // Fontconfig encodes a named variable-font instance in the upper bits.
+    // Both rasterizers accept the underlying collection face index.
+    let index = lines.next().unwrap_or("0").parse::<u32>()? & 0xffff;
+    Ok((path.to_owned(), index))
 }
 
 impl Renderer {
     pub fn new() -> Result<Self, Box<dyn Error>> {
         // Font discovery and loading happen once, never in the frame loop.
-        let output = Command::new("fc-match")
-            .args(["-f", "%{file}\n%{index}\n", "sans-serif"])
-            .output()?;
-        if !output.status.success() {
-            return Err(io::Error::other("fc-match could not find a sans-serif font").into());
-        }
-        let description = std::str::from_utf8(&output.stdout)?;
-        let mut lines = description.lines();
-        let path = lines
-            .next()
-            .filter(|line| !line.is_empty())
-            .ok_or_else(|| io::Error::other("fc-match returned no font path"))?;
-        // Fontconfig encodes a named variable-font instance in the upper bits.
-        // fontdue accepts the underlying collection face index.
-        let collection_index = lines.next().unwrap_or("0").parse::<u32>()? & 0xffff;
+        let (path, collection_index) = fc_match("sans-serif")?;
         let font = Font::from_bytes(
             std::fs::read(path)?,
             FontSettings {
@@ -53,6 +100,8 @@ impl Renderer {
         Ok(Self {
             font,
             glyphs: HashMap::new(),
+            fallbacks: Vec::new(),
+            searched: HashSet::new(),
         })
     }
 
@@ -241,12 +290,44 @@ impl Renderer {
     }
 
     fn glyph(&mut self, character: char, pixels: f32) -> &Glyph {
-        self.glyphs
-            .entry((character, pixels.to_bits()))
-            .or_insert_with(|| {
-                let (metrics, coverage) = self.font.rasterize(character, pixels);
-                Glyph { metrics, coverage }
-            })
+        let key = (character, pixels.to_bits());
+        if !self.glyphs.contains_key(&key) {
+            let glyph = self
+                .fallback(character)
+                .and_then(|font| rasterize_fallback(font, character, pixels))
+                .unwrap_or_else(|| {
+                    let (metrics, coverage) = self.font.rasterize(character, pixels);
+                    Glyph { metrics, coverage }
+                });
+            self.glyphs.insert(key, glyph);
+        }
+        &self.glyphs[&key]
+    }
+
+    /// A face covering a character the primary face lacks. Each character is
+    /// looked up through fontconfig at most once per renderer.
+    fn fallback(&mut self, character: char) -> Option<&FontVec> {
+        if character.is_whitespace() || character.is_control() || self.font.has_glyph(character) {
+            return None;
+        }
+        let covers = |font: &FontVec| font.glyph_id(character).0 != 0;
+        if let Some(i) = self.fallbacks.iter().position(|(_, f)| covers(f)) {
+            return Some(&self.fallbacks[i].1);
+        }
+        if !self.searched.insert(character) {
+            return None;
+        }
+        let pattern = format!("sans-serif:charset={:x}", u32::from(character));
+        let face = fc_match(&pattern).ok()?;
+        if self.fallbacks.iter().any(|(known, _)| *known == face) {
+            return None;
+        }
+        let font = std::fs::read(&face.0)
+            .ok()
+            .and_then(|bytes| FontVec::try_from_vec_and_index(bytes, face.1).ok())
+            .filter(covers)?;
+        self.fallbacks.push((face, font));
+        self.fallbacks.last().map(|(_, f)| f)
     }
 
     fn text_dimensions(
@@ -585,6 +666,26 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn missing_characters_use_a_lazily_loaded_fallback_face() {
+        let mut renderer = Renderer::new().unwrap();
+        let notdef = renderer.font.rasterize('\u{10FFFD}', 32.0);
+        for c in ['텔', '레', 'A'] {
+            let primary = renderer.font.has_glyph(c);
+            let glyph = renderer.glyph(c, 32.0);
+            assert!(glyph.coverage.iter().any(|&v| v != 0), "{c} is blank");
+            assert!(glyph.metrics.advance_width > 0.0);
+            if !primary {
+                // Hangul must not be drawn with the primary face's tofu box.
+                assert_ne!(glyph.coverage, notdef.1, "{c} fell back to .notdef");
+            }
+        }
+        // One fallback face covers the whole syllable block; it is loaded once.
+        assert!(renderer.fallbacks.len() <= 1);
+        let space = renderer.glyph(' ', 32.0);
+        assert!(space.coverage.iter().all(|&v| v == 0));
     }
 
     #[test]

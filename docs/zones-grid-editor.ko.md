@@ -13,7 +13,7 @@ cargo run -p waytoys-zones-editor --locked -- --list-outputs --json
 cargo run -p waytoys-zones-editor --locked -- --output Virtual-2
 ```
 
-출력을 지정하지 않으면 이름순 첫 출력을 편집한다. 저장 파일이 없으면 기본 3열로 시작한다. `fc-match`와 시스템 sans-serif 글꼴이 필요하며, 현재 컨트롤 문구는 영어다. 문자는 `fontdue`로 그리며 별도 GPU·위젯 프레임워크를 사용하지 않는다.
+출력을 지정하지 않으면 이름순 첫 출력을 편집한다. 저장 파일이 없으면 기본 3열로 시작한다. `fc-match`와 시스템 sans-serif 글꼴이 필요하며, 현재 컨트롤 문구는 영어다. 문자는 `fontdue`로 그리며 별도 GPU·위젯 프레임워크를 사용하지 않는다. 기본 sans-serif 글꼴에 없는 문자(예: 영어 로캘의 한글 레이아웃 이름)는 처음 나올 때 `fc-match sans-serif:charset=<코드>`로 대체 글꼴을 찾아 `ab_glyph`로 필요한 글리프만 그린다. 한글 이름에는 `fonts-noto-cjk` 등 한글 글꼴이 필요하다.
 
 Windows PowerShell에서 VM의 기존 Wayland 세션에 띄우려면 다음 명령을 사용한다. 소스 전송과 빌드는 먼저 완료되어 있어야 한다.
 

@@ -111,7 +111,23 @@ impl ksni::Tray for Tray {
         "Waytoys".into()
     }
     fn icon_name(&self) -> String {
-        "preferences-system-windows".into()
+        // Same icon as the windows once scripts/install-desktop.sh installed it.
+        let installed = std::env::var_os("XDG_DATA_HOME")
+            .filter(|p| std::path::Path::new(p).is_absolute())
+            .map(std::path::PathBuf::from)
+            .or_else(|| {
+                std::env::var_os("HOME").map(|h| std::path::Path::new(&h).join(".local/share"))
+            })
+            .is_some_and(|d| {
+                d.join("icons/hicolor/scalable/apps/org.waytoys.Waytoys.svg")
+                    .is_file()
+            });
+        if installed {
+            "org.waytoys.Waytoys"
+        } else {
+            "preferences-system-windows"
+        }
+        .into()
     }
     fn activate(&mut self, _: i32, _: i32) {
         let _ = self.tx.send(Command::Open("general".into()));

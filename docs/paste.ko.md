@@ -30,7 +30,7 @@ Windows의 PVE 웹 콘솔은 호스트 Windows가 Meta+V를 먼저 처리할 수
 
 ## 단축키 충돌과 복구
 
-설치 스크립트는 `~/.local/share/applications/org.waytoys.Paste.desktop`을 만들고 **Meta+V만** Waytoys에 할당한다. KDE Plasma의 기존 `show-on-mouse-pos` 동작은 백업 후 해당 키만 해제한다. 다른 앱이 쓰고 있으면 덮어쓰지 않고 오류를 낸다. Meta+Shift+S와 PrintScreen은 건드리지 않는다. `--shortcut` 없이 설치하면 키 할당은 바뀌지 않는다.
+설치 스크립트는 공용 Waytoys 아이콘과 `~/.local/share/applications/org.waytoys.Paste.desktop`을 만들고(기록 창 app_id `org.waytoys.Paste`) **Meta+V만** Waytoys에 할당한다. KDE Plasma의 기존 `show-on-mouse-pos` 동작은 백업 후 해당 키만 해제한다. 다른 앱이 쓰고 있으면 덮어쓰지 않고 오류를 낸다. Meta+Shift+S와 PrintScreen은 건드리지 않는다. `--shortcut` 없이 설치하면 키 할당은 바뀌지 않는다.
 
 백업은 `$XDG_STATE_HOME/waytoys/paste-shortcut.json`(기본 `~/.local/state/waytoys/`)에 있다. 이전 할당으로 되돌리려면 다음을 실행한다.
 

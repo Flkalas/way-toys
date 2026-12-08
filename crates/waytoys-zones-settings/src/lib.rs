@@ -620,6 +620,11 @@ fn run(zones_page: bool) -> Result<(), Box<dyn std::error::Error>> {
         size: iced::Size::new(760.0, 380.0),
         min_size: Some(iced::Size::new(560.0, 300.0)),
         exit_on_close_request: false,
+        // KDE takes the window icon from the desktop entry with this name.
+        platform_specific: window::settings::PlatformSpecific {
+            application_id: "org.waytoys.Waytoys".into(),
+            ..Default::default()
+        },
         ..Default::default()
     })
     .run()?;

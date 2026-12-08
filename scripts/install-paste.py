@@ -12,6 +12,8 @@ import subprocess
 import tempfile
 import time
 
+from waytoys_icon import NAME, install_icon
+
 MARKER = '# Managed by Waytoys Clipboard\n'
 COMPONENT = 'org.waytoys.Paste.desktop'
 KEY = 0x10000000 | ord('V')  # Qt Meta + V
@@ -120,11 +122,12 @@ Name[ko]=Waytoys 클립보드
 Comment=Search text and image clipboard history
 Comment[ko]=텍스트와 이미지 기록, 고정 항목을 엽니다
 Exec="{executable}"
-Icon=edit-paste
+Icon={NAME}
 Terminal=false
 Categories=Utility;
 StartupNotify=false
 '''
+    install_icon(absolute_env('XDG_DATA_HOME', Path.home()/'.local/share'))
     atomic(entry, content, 0o644)
     environment = dict(os.environ)
     environment.setdefault('XDG_MENU_PREFIX', 'plasma-')

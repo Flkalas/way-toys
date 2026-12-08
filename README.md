@@ -39,7 +39,7 @@ cargo run -p waytoys-zones --locked -- preview crates/waytoys-zones/examples/cus
 
 모니터 위에서 Grid를 분할·병합·조절하려면 [전체 화면 Grid 에디터](docs/zones-grid-editor.ko.md)를 사용하세요. `cargo run -p waytoys-zones-editor --locked -- --output Virtual-2`로 실행할 수 있습니다.
 
-[통합 설정 창](docs/zones-settings.ko.md)은 `waytoys-settings`로 실행합니다. `waytoys-zones-settings`도 호환 진입점으로 유지합니다. Iced 0.14.0의 소프트웨어 렌더러와 Noto Sans CJK KR을 사용하며, 유효한 변경을 자동 저장합니다. `waytoys-zones-config`는 GUI 의존성이 없는 공통 모델·저장 라이브러리입니다.
+[통합 설정 창](docs/zones-settings.ko.md)은 `waytoys-settings`로 실행합니다. `waytoys-zones-settings`도 호환 진입점으로 유지합니다. Iced 0.14.0의 소프트웨어 렌더러와 Noto Sans CJK KR을 사용하며, 유효한 변경을 자동 저장합니다. `waytoys-zones-config`는 GUI 의존성이 없는 공통 모델·저장 라이브러리입니다. `sh scripts/install-desktop.sh --binary "$PWD/target/release/waytoys-settings"`는 앱 메뉴 항목과 공용 아이콘(`data/icons/org.waytoys.Waytoys.svg`)을 설치합니다. 아이콘은 KDE 색 구성표의 강조색을 따르며 설정 창·클립보드 창·트레이에 함께 쓰입니다.
 
 실제 창을 Shift 드래그로 배치하려면 [KWin 연결 설치·실행 방법](docs/zones-runtime.ko.md)에 따라 Wayland에서는 플러그인을 설치하고, X11에서는 바로 설정 창에서 **Zones 사용**을 켭니다. 기본값은 꺼짐입니다. 설정 창을 닫아도 트레이 실행기는 계속 동작합니다.
 

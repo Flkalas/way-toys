@@ -548,6 +548,11 @@ pub fn run() -> Result<()> {
             size: iced::Size::new(560., 400.),
             min_size: Some(iced::Size::new(440., 320.)),
             exit_on_close_request: false,
+            // KDE takes the window icon from the desktop entry with this name.
+            platform_specific: window::settings::PlatformSpecific {
+                application_id: "org.waytoys.Paste".into(),
+                ..Default::default()
+            },
             ..Default::default()
         })
         .run()

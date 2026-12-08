@@ -1,0 +1,16 @@
+# 2026-12-08T10:12:23+09:00
+## Snapshot
+{"attached":true,"epoch":"…","outputs":[{"geometry":[0,0,2226,1252],"name":"HDMI-A-1","workArea":[0,44,2226,1208]}],"protocol":1}
+## zones (2226x1208 work area, output-local y offset +44)
+[{'height': 1208, 'width': 349, 'x': 0, 'y': 0}, {'height': 1208, 'width': 938, 'x': 349, 'y': 0}, {'height': 1208, 'width': 939, 'x': 1287, 'y': 0}]
+## waytoys --status
+{"paths": {"app": "/home/mark/.config/waytoys", "zones": "/home/mark/.config/waytoys/zones", "paste": "/home/mark/.local/share/waytoys/paste"}, "settings": {"run_at_login": true, "enabled": {"zones": true, "paste": true}}, "ready": true, "error": null, "paste_ready": true, "paste_error": null}
+## service
+ExecStart={ path=/home/mark/Sources/way-toys/target/release/waytoys ; argv[]=/home/mark/Sources/way-toys/target/release/waytoys --background --app-config-dir /home/mark/.config/waytoys --config-dir /home/mark/.config/waytoys/zones --paste-data-dir /home/mark/.local/share/waytoys/paste ; ignore_errors=no ; start_time=[Tue 2026-12-08 10:12:09 KST] ; stop_time=[n/a] ; pid=1653752 ; code=(null) ; stat
+ActiveState=active
+## fcitx5 parent
+/usr/bin/kwin_wayland --wayland-fd 7 --s
+## plasmashell IM env
+XMODIFIERS=@im=fcitx
+QT_IM_MODULES=wayland;fcitx
+SDL_IM_MODULE=fcitx

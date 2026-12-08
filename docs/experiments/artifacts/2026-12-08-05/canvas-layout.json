@@ -1,0 +1,46 @@
+{
+  "custom-layouts": [
+    {
+      "uuid": "{0e37b067-7cef-57d1-8695-3736d449f0ff}",
+      "name": "텔레그램 380px + 2분할",
+      "type": "canvas",
+      "info": {
+        "ref-width": 2226,
+        "ref-height": 1208,
+        "zones": [
+          {
+            "X": 0,
+            "Y": 0,
+            "width": 380,
+            "height": 1208
+          },
+          {
+            "X": 380,
+            "Y": 0,
+            "width": 923,
+            "height": 1208
+          },
+          {
+            "X": 1303,
+            "Y": 0,
+            "width": 923,
+            "height": 1208
+          },
+          {
+            "X": 0,
+            "Y": 0,
+            "width": 1303,
+            "height": 1208
+          },
+          {
+            "X": 380,
+            "Y": 0,
+            "width": 1846,
+            "height": 1208
+          }
+        ],
+        "sensitivity-radius": 20
+      }
+    }
+  ]
+}

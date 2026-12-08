@@ -1,0 +1,4 @@
+#!/bin/sh
+# Wayland 에서는 KWin 이 fcitx5 를 입력기로 직접 띄우므로 X11 에서만 실행한다.
+[ "$XDG_SESSION_TYPE" = wayland ] && exit 0
+exec fcitx5 -d

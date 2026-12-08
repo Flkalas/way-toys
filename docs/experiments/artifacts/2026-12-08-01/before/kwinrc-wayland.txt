@@ -1,0 +1,1 @@
+(백업 kwinrc 에 [Wayland] 그룹 없음 — InputMethod 미설정)

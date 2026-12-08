@@ -1,0 +1,18 @@
+# 2026-12-08T09:52:46+09:00
+fcitx5 pid=1611147 parent=/usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --xwayland-display :1 --xwayland-xauthority /run/user/1000/xauth_KziIof --xwayland
+VirtualKeyboard.available=true enabled=true
+XIM_SERVERS on :1: XIM_SERVERS(ATOM) = @server=fcitx
+## systemctl --user show-environment (IM only)
+XMODIFIERS=@im=fcitx
+QT_IM_MODULES=$'wayland;fcitx'
+SDL_IM_MODULE=fcitx
+## fcitx5-diagnose excerpt
+           Group [wayland:] has 5 InputContext(s)
+          IC [61cdba17ee61489388a37b1fd306d4e5] program:plasmashell frontend:dbus cap:1e001800072 focus:0
+          IC [2ecbd256771f4e0b981051a721b1cd17] program:xfce4-terminal frontend:dbus cap:e001000032 focus:0
+          IC [fe6d81b11edc48238a7c2b98faa63a53] program:solaar frontend:wayland cap:72 focus:0
+          IC [192ec4caa11a430297f50d694a5b17c7] program:solaar frontend:dbus cap:6001000032 focus:0
+          IC [1ba522a97d1145a1bed12f4de3eec889] program: frontend:wayland cap:72 focus:0
+        Group [x11::1] has 0 InputContext(s)
+            Wayland 5.1.12
+            Wayland Input method frontend 5.1.12

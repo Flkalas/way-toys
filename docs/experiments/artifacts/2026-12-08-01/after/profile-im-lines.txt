@@ -1,0 +1,10 @@
+# fcitx5: Wayland 에서는 KWin 이 입력기를 붙이므로 GTK/QT 모듈을 강제하지 않는다.
+export XMODIFIERS=@im=fcitx
+if [ "$XDG_SESSION_TYPE" = wayland ]; then
+    unset GTK_IM_MODULE QT_IM_MODULE
+    export QT_IM_MODULES="wayland;fcitx"
+else
+    export GTK_IM_MODULE=fcitx
+    export QT_IM_MODULE=fcitx
+fi
+export VOLTA_HOME="$HOME/.volta"

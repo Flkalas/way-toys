@@ -20,6 +20,28 @@ use waytoys_zones_editor::{
 pub struct Output {
     pub name: String,
     pub geometry: [i32; 4],
+    /// Usable area without panels, in the same global coordinates as `geometry`.
+    #[serde(default, rename = "workArea")]
+    pub work_area: Option<[i32; 4]>,
+}
+impl Output {
+    /// The work area when it is a non-empty part of the output, else the output.
+    pub fn zone_area(&self) -> [i32; 4] {
+        let [x, y, w, h] = self.geometry;
+        match self.work_area {
+            Some([ax, ay, aw, ah])
+                if aw > 0
+                    && ah > 0
+                    && ax >= x
+                    && ay >= y
+                    && ax + aw <= x + w
+                    && ay + ah <= y + h =>
+            {
+                [ax, ay, aw, ah]
+            }
+            _ => self.geometry,
+        }
+    }
 }
 #[derive(Deserialize)]
 pub struct Snapshot {
@@ -83,8 +105,17 @@ pub fn load_layouts(
             .map_err(|e| e.to_string())?,
             Err(e) => return Err(format!("{}: {e}", output.name)),
         };
-        let zones = calculate_custom(&layout, Size::new(output.geometry[2], output.geometry[3]))
-            .map_err(|e| e.to_string())?;
+        // Zones stay output-local, offset by the panel edges outside the work area.
+        let [ax, ay, aw, ah] = output.zone_area();
+        let zones = calculate_custom(&layout, Size::new(aw, ah))
+            .map_err(|e| e.to_string())?
+            .into_iter()
+            .map(|mut z| {
+                z.rect.x += ax - output.geometry[0];
+                z.rect.y += ay - output.geometry[1];
+                z
+            })
+            .collect();
         let sensitivity = match &layout.data {
             CustomLayoutData::Grid(grid) => grid.sensitivity_radius,
             CustomLayoutData::Canvas(canvas) => canvas.sensitivity_radius,
@@ -277,10 +308,12 @@ mod tests {
                 Output {
                     name: "A".into(),
                     geometry: [0, 0, 900, 600],
+                    work_area: None,
                 },
                 Output {
                     name: "B".into(),
                     geometry: [900, 0, 900, 600],
+                    work_area: None,
                 },
             ],
         )
@@ -296,6 +329,43 @@ mod tests {
             shift: true,
             ctrl,
             ..Event::default()
+        }
+    }
+    #[test]
+    fn zones_stay_inside_the_work_area_and_ignore_invalid_areas() {
+        let temp = tempfile::tempdir().unwrap();
+        let zones = |geometry, work_area| {
+            let output = Output {
+                name: "A".into(),
+                geometry,
+                work_area,
+            };
+            load_layouts(temp.path(), &[output])
+                .unwrap()
+                .remove("A")
+                .unwrap()
+                .zones
+        };
+        let rects = |zones: Vec<Zone>, dx: i32, dy: i32| {
+            zones
+                .into_iter()
+                .map(|z| (z.rect.x + dx, z.rect.y + dy, z.rect.width, z.rect.height))
+                .collect::<Vec<_>>()
+        };
+        // A bottom panel: same zones as a shorter output.
+        assert_eq!(
+            rects(zones([100, 0, 900, 600], Some([100, 0, 900, 556])), 0, 0),
+            rects(zones([100, 0, 900, 556], None), 0, 0)
+        );
+        // A left panel: output-local zones start after the panel.
+        assert_eq!(
+            rects(zones([100, 0, 900, 600], Some([150, 0, 850, 600])), 0, 0),
+            rects(zones([150, 0, 850, 600], None), 50, 0)
+        );
+        // Missing, outside or empty work areas fall back to the whole output.
+        let full = rects(zones([100, 0, 900, 600], None), 0, 0);
+        for invalid in [Some([0, 0, 900, 556]), Some([100, 0, 0, 556])] {
+            assert_eq!(rects(zones([100, 0, 900, 600], invalid), 0, 0), full);
         }
     }
     #[test]

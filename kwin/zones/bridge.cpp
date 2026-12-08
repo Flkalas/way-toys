@@ -6,6 +6,7 @@
 #include <window.h>
 #include <workspace.h>
 #include <outline.h>
+#include <virtualdesktops.h>
 #include <wayland_server.h>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -22,6 +23,14 @@
 using namespace KWin;
 static QString json(const QJsonObject &v) { return QString::fromUtf8(QJsonDocument(v).toJson(QJsonDocument::Compact)); }
 static QJsonArray rect(const QRectF &r) { return {r.x(), r.y(), r.width(), r.height()}; }
+// Panels and other struts are excluded. Shrink to whole logical pixels so a
+// zone never overlaps a fractional panel edge.
+static QJsonArray workArea(Output *o)
+{
+    const QRectF a = workspace()->clientArea(MaximizeArea, o, VirtualDesktopManager::self()->currentDesktop());
+    const qreal left = std::ceil(a.left()), top = std::ceil(a.top());
+    return rect(QRectF(left, top, std::floor(a.right()) - left, std::floor(a.bottom()) - top));
+}
 
 class Bridge : public Plugin, public InputEventFilter, protected QDBusContext
 {
@@ -95,7 +104,7 @@ public Q_SLOTS:
     QString Snapshot() const
     {
         QJsonArray outputs;
-        for (auto *o : workspace()->outputs()) outputs.append(QJsonObject{{"name", o->name()}, {"geometry", rect(o->geometry())}});
+        for (auto *o : workspace()->outputs()) outputs.append(QJsonObject{{"name", o->name()}, {"geometry", rect(o->geometry())}, {"workArea", workArea(o)}});
         return json({{"protocol", 1}, {"epoch", epoch}, {"outputs", outputs}, {"attached", enabled}});
     }
     bool Configure(const QString &value)

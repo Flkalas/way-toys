@@ -141,6 +141,7 @@ impl Bridge {
                             i32::from(o.width),
                             i32::from(o.height),
                         ],
+                        work_area: None,
                     })
                     .collect()
             })

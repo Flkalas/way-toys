@@ -1,0 +1,6 @@
+kbuildsycoca6 running...
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+Installed /home/mark/.local/share/applications/org.waytoys.Paste.desktop -> /home/mark/Sources/way-toys/target/release/waytoys-paste
+8:Exec="/home/mark/Sources/way-toys/target/release/waytoys-paste"
+13:X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_kwin_keystate,org_kde_kwin_fake_input
+[Argument: a(ssssssaiai) {[Argument: (ssssssaiai) "_launch", "Waytoys Clipboard", "org.waytoys.Paste.desktop", "Waytoys Clipboard", "default", "Default Context", [Argument: ai {268435542}], [Argument: ai {}]]}]

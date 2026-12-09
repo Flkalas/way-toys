@@ -59,7 +59,7 @@ def build_probe(work):
     subprocess.run(['c++', '-std=c++17', ROOT / 'scripts/paste-probe.cpp', '-o', work / 'probe', *qt], check=True)
 
 
-def test(binaries, protocol, xvfb):
+def test(binaries, protocol, xvfb, click_paste):
     with tempfile.TemporaryDirectory(prefix='waytoys-qt-paste-') as directory, ExitStack() as cleanup:
         work = Path(directory)
         build_probe(work)
@@ -121,9 +121,17 @@ def test(binaries, protocol, xvfb):
                                   '--caption', caption, *args))['windows']
 
         def open_picker():
-            key(KEY_META, KEY_V)
+            if env.get('WAYTOYS_TRACE_PASTE'):
+                start(binaries / 'waytoys-paste')
+            else:
+                key(KEY_META, KEY_V)
             wait_for('Meta+V did not open the picker', lambda: bus.name_has_owner(PICKER))
-            wait_for('picker did not map', lambda: windows('Waytoys Clipboard'))
+            return wait_for('picker did not map', lambda: windows('Waytoys Clipboard'))[0]
+
+        def set_clipboard(data):
+            clipboard = start('wl-copy', '--foreground', '--type', 'text/plain', stdin=subprocess.PIPE)
+            clipboard.stdin.write(data)
+            clipboard.stdin.close()
 
         if xvfb:
             number = next(n for n in range(90, 200) if not Path(f'/tmp/.X{n}-lock').exists()
@@ -154,39 +162,64 @@ def test(binaries, protocol, xvfb):
         wait_for('collector did not unlock', lambda: snapshot()['ready'] and not snapshot()['locked'])
 
         result = work / 'pastes.jsonl'
-        probe = start(work / 'probe', result)
+        probe = start(work / 'probe', result, *(['--insert-text'] if click_paste else []))
         wait_for('Qt consumer did not map', lambda: windows('WaytoysPasteProbe'))
         windows('WaytoysPasteProbe', '--place', '25', '25', '600', '280')
         if xvfb:
             nested = run('xdotool', 'search', '--onlyvisible', '--pid', str(compositor.pid)).splitlines()[0].decode()
             run('xdotool', 'windowfocus', '--sync', nested)
-        key(KEY_CTRL, KEY_1)
-        wait_for('source text did not reach history', lambda: snapshot()['listing']['entries'])
-        newer = start('wl-copy', '--foreground', '--type', 'text/plain', stdin=subprocess.PIPE)
-        newer.stdin.write(CURRENT)
-        newer.stdin.close()
+        if click_paste:
+            set_clipboard(ORIGINAL.encode())
+        else:
+            key(KEY_CTRL, KEY_1)
+        original = wait_for('source text did not reach history', lambda: snapshot()['listing']['entries'])[0]
+        set_clipboard(CURRENT)
         wait_for('second copy did not reach history', lambda: len(snapshot()['listing']['entries']) == 2)
         assert [entry['preview'] for entry in snapshot()['listing']['entries']] == [CURRENT.decode(), ORIGINAL]
 
         open_picker()
         time.sleep(1)
         assert bus.name_has_owner(PICKER) and probe.poll() is None
-        key(KEY_META, KEY_V)
+        if env.get('WAYTOYS_TRACE_PASTE'):
+            start(binaries / 'waytoys-paste')
+        else:
+            key(KEY_META, KEY_V)
         wait_for('second Meta+V did not close the picker', lambda: not bus.name_has_owner(PICKER))
+        assert not result.exists(), 'picker toggle unexpectedly pasted text'
         print('Meta+V maps the picker and a second press closes it; the original window stays open.', flush=True)
 
-        open_picker()
-        key(KEY_DOWN)
-        key(KEY_ENTER)
+        if click_paste:
+            call(PASTE, '/Paste', 'Pin', 'xb', original['id'], True)
+            x, y, _, _ = open_picker()['geometry']
+            time.sleep(.2)
+            run('xdotool', 'mousemove', str(x + 140), str(y + 198), 'click', '1')
+        else:
+            open_picker()
+            key(KEY_DOWN)
+            key(KEY_ENTER)
         wait_for('selecting an entry did not close the picker', lambda: not bus.name_has_owner(PICKER))
         data = run('wl-paste', '--no-newline', '--type', 'text/plain;charset=utf-8')
         assert data == ORIGINAL.encode(), 'restored selection differs from the chosen older entry'
         print('Picker selection replaced the newer clipboard with the older entry.', flush=True)
-        key(KEY_CTRL, KEY_V)
-        wait_for('Qt consumer did not receive Ctrl+V', result.exists)
+        if not click_paste:
+            key(KEY_CTRL, KEY_V)
+        wait_for('Qt consumer did not receive the selected text', result.exists)
         received = json.loads(result.read_text().splitlines()[-1])
         assert received == {'kind': 'text', 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}, received
-        print(f'Ctrl+V in the original Wayland window: {json.dumps(received)}', flush=True)
+        if click_paste:
+            print(f'Click inserted text in the original Wayland window: {json.dumps(received)}', flush=True)
+            open_picker()
+            key(KEY_DOWN)
+            key(KEY_ENTER)
+            wait_for('Enter did not close the picker', lambda: not bus.name_has_owner(PICKER))
+            wait_for('Enter did not insert a second item', lambda: len(result.read_text().splitlines()) == 2)
+            expected = data + CURRENT
+            received = json.loads(result.read_text().splitlines()[-1])
+            assert received == {'kind': 'text', 'bytes': len(expected),
+                                'sha256': hashlib.sha256(expected).hexdigest()}, received
+            print(f'Enter appended the second item in the original Wayland window: {json.dumps(received)}', flush=True)
+        else:
+            print(f'Ctrl+V in the original Wayland window: {json.dumps(received)}', flush=True)
 
 
 if __name__ == '__main__':
@@ -194,7 +227,10 @@ if __name__ == '__main__':
     parser.add_argument('binaries', type=Path)
     parser.add_argument('protocol', type=Path, nargs='?', help='KWin fake-input.xml')
     parser.add_argument('--xvfb', type=Path, help='Send keys through a nested KWin window in a private X server')
+    parser.add_argument('--click-paste', action='store_true', help='Verify automatic insertion after clicking the picker')
     args = parser.parse_args()
     if bool(args.protocol) == bool(args.xvfb):
         parser.error('supply either the protocol XML or --xvfb')
-    test(args.binaries.resolve(), args.protocol, args.xvfb.resolve() if args.xvfb else None)
+    if args.click_paste and not args.xvfb:
+        parser.error('--click-paste requires --xvfb for pointer input')
+    test(args.binaries.resolve(), args.protocol, args.xvfb.resolve() if args.xvfb else None, args.click_paste)

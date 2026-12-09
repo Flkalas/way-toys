@@ -1,0 +1,57 @@
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.1' (uid=1000 pid=2120818 comm="kwin_wayland --x11-display :90 --socket wayland-te")
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.2' (uid=1000 pid=2120821 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Activating service name='org.freedesktop.portal.Documents' requested by ':1.2' (uid=1000 pid=2120821 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Successfully activated service 'org.freedesktop.portal.Documents'
+
+(/usr/libexec/xdg-desktop-portal:2120821): xdg-desktop-portal-WARNING **: 14:47:49.177: Choosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.2' (uid=1000 pid=2120821 comm="/usr/libexec/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2120845): Gtk-WARNING **: 14:47:49.188: cannot open display:
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+Accepting client connections on sockets: QList("wayland-test")
+
+(/usr/libexec/xdg-desktop-portal:2120821): xdg-desktop-portal-WARNING **: 14:47:49.202: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:2120821): xdg-desktop-portal-WARNING **: 14:47:49.202: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:2120821): xdg-desktop-portal-WARNING **: 14:47:49.202: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Activating service name='org.freedesktop.impl.portal.desktop.kde' requested by ':1.2' (uid=1000 pid=2120821 comm="/usr/libexec/xdg-desktop-portal")
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+kbuildsycoca6 running...
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+kwin_core: Configured compositor not supported by Platform. Falling back to defaults
+kf.coreaddons: The plugin "/usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/plugins/waytoys_zones_bridge.so" explicitly states an 'Id' in the embedded metadata. This value should be removed, the resulting pluginId will not be affected by it
+kf.coreaddons: The plugin "/usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/plugins/logi_flow_bridge.so" explicitly states an 'Id' in the embedded metadata. This value should be removed, the resulting pluginId will not be affected by it
+kwin_screencast: Failed to connect PipeWire context
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.desktop.kde'
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.2' (uid=1000 pid=2120821 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Activating service name='org.gtk.vfs.Daemon' requested by ':1.12' (uid=1000 pid=2120891 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Activating service name='org.a11y.Bus' requested by ':1.16' (uid=1000 pid=2120891 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[2120925]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=2120891 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2120925]: Successfully activated service 'org.a11y.atspi.Registry'
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:2120821): xdg-desktop-portal-WARNING **: 14:47:49.725: Failed connect to PipeWire: Couldn't connect to PipeWire
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Successfully activated service 'org.freedesktop.portal.Desktop'
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Activating service name='org.freedesktop.systemd1' requested by ':1.1' (uid=1000 pid=2120818 comm="kwin_wayland --x11-display :90 --socket wayland-te")
+dbus-daemon[2120804]: [session uid=1000 pid=2120804 pidfd=4] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+kf.kio.gui: Failed to determine systemd version, falling back to extremely legacy forking mode.
+Meta+V maps the picker and a second press closes it; the original window stays open.
+Picker selection replaced the newer clipboard with the older entry.
+The Wayland connection broke. Did the Wayland compositor die?
+Gdk-Message: 14:48:00.386: Error reading events from display: Broken pipe
+QThreadStorage: Thread 0x5626b26a84c0 exited after QThreadStorage 8 destroyed
+A connection to the bus can't be made
+Traceback (most recent call last):
+  File "/home/mark/Sources/way-toys/docs/experiments/artifacts/2026-12-09-02/reproduce.py", line 226, in <module>
+    test(args.binaries.resolve(), args.protocol, args.xvfb.resolve() if args.xvfb else None, args.click_paste)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mark/Sources/way-toys/docs/experiments/artifacts/2026-12-09-02/reproduce.py", line 206, in test
+    wait_for('Qt consumer did not receive the selected text', result.exists)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mark/Sources/way-toys/docs/experiments/artifacts/2026-12-09-02/reproduce.py", line 36, in wait_for
+    raise TimeoutError(description)
+TimeoutError: Qt consumer did not receive the selected text

@@ -1,3 +1,4 @@
+use crate::paste_target::{PICKER_APP_ID, PasteTarget};
 use iced::{
     Element, Font, Length, Subscription, Task, Theme, keyboard,
     widget::{
@@ -6,8 +7,10 @@ use iced::{
     window,
 };
 use std::{
+    cell::Cell,
     collections::{HashMap, HashSet},
     process::Command,
+    rc::Rc,
     sync::OnceLock,
     time::Duration,
 };
@@ -99,9 +102,10 @@ struct App {
     error: Option<String>,
     confirm: bool,
     focused: bool,
+    paste_on_exit: Option<Rc<Cell<bool>>>,
 }
 impl App {
-    fn new() -> (Self, Task<Message>) {
+    fn new(paste_on_exit: Option<Rc<Cell<bool>>>) -> (Self, Task<Message>) {
         let mut app = Self {
             snapshot: Snapshot::default(),
             query: String::new(),
@@ -115,6 +119,7 @@ impl App {
             error: None,
             confirm: false,
             focused: false,
+            paste_on_exit,
         };
         let load = app.load();
         (
@@ -166,7 +171,7 @@ impl App {
             Message::Close => return iced::exit(),
             Message::Focused => self.focused = true,
             Message::Unfocused => {
-                if self.focused && !self.working {
+                if std::mem::take(&mut self.focused) && !self.working {
                     return iced::exit();
                 }
             }
@@ -285,7 +290,14 @@ impl App {
             Message::Copied(result) => {
                 self.working = false;
                 match result {
-                    Ok(()) => return iced::exit(),
+                    Ok(()) => {
+                        if self.focused
+                            && let Some(paste) = &self.paste_on_exit
+                        {
+                            paste.set(true);
+                        }
+                        return iced::exit();
+                    }
                     Err(e) => self.error = Some(e),
                 }
             }
@@ -443,7 +455,12 @@ impl App {
             filters,
             scrollable(list).height(Length::Fill),
             footer,
-            text("선택하면 복사하고 닫습니다 · Ctrl+V 붙여넣기 · Esc 닫기").size(12)
+            text(if self.paste_on_exit.is_some() {
+                "선택하면 원래 앱에 붙여넣습니다 · Esc 닫기"
+            } else {
+                "선택하면 복사합니다 · Ctrl+V 붙여넣기 · Esc 닫기"
+            })
+            .size(12)
         ]
         .spacing(10);
         if let Some(error) = self.error.as_ref().or(self.snapshot.error.as_ref()) {
@@ -538,24 +555,37 @@ pub fn run() -> Result<()> {
         return Err("Noto Sans CJK KR 글꼴을 찾지 못했습니다".into());
     }
     let font = std::fs::read(String::from_utf8(output.stdout)?.trim())?;
-    iced::application(App::new, App::update, App::view)
-        .title("Waytoys Clipboard")
-        .theme(Theme::Light)
-        .subscription(App::subscription)
-        .font(font)
-        .default_font(FONT)
-        .window(window::Settings {
-            size: iced::Size::new(560., 400.),
-            min_size: Some(iced::Size::new(440., 320.)),
-            exit_on_close_request: false,
-            // KDE takes the window icon from the desktop entry with this name.
-            platform_specific: window::settings::PlatformSpecific {
-                application_id: "org.waytoys.Paste".into(),
-                ..Default::default()
-            },
+    let target = PasteTarget::current().ok().flatten();
+    let paste_on_exit = target.as_ref().map(|_| Rc::new(Cell::new(false)));
+    let app_paste_on_exit = paste_on_exit.clone();
+    iced::application(
+        move || App::new(app_paste_on_exit.clone()),
+        App::update,
+        App::view,
+    )
+    .title("Waytoys Clipboard")
+    .theme(Theme::Light)
+    .subscription(App::subscription)
+    .font(font)
+    .default_font(FONT)
+    .window(window::Settings {
+        size: iced::Size::new(560., 400.),
+        min_size: Some(iced::Size::new(440., 320.)),
+        exit_on_close_request: false,
+        // KDE takes the window icon from the desktop entry with this name.
+        platform_specific: window::settings::PlatformSpecific {
+            application_id: PICKER_APP_ID.into(),
             ..Default::default()
-        })
-        .run()
-        .map_err(|e| e.to_string())?;
+        },
+        ..Default::default()
+    })
+    .run()
+    .map_err(|e| e.to_string())?;
+    if let Some(target) = target
+        && paste_on_exit.is_some_and(|paste| paste.get())
+        && let Err(error) = target.paste(&bus)
+    {
+        eprintln!("자동 붙여넣기 실패: {error}");
+    }
     Ok(())
 }

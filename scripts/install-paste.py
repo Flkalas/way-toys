@@ -126,6 +126,7 @@ Icon={NAME}
 Terminal=false
 Categories=Utility;
 StartupNotify=false
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_kwin_keystate,org_kde_kwin_fake_input
 '''
     install_icon(absolute_env('XDG_DATA_HOME', Path.home()/'.local/share'))
     atomic(entry, content, 0o644)

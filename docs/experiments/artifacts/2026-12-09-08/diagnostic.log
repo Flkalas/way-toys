@@ -1,0 +1,185 @@
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.1' (uid=1000 pid=2121955 comm="kwin_wayland --x11-display :90 --socket wayland-te")
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.2' (uid=1000 pid=2121960 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Activating service name='org.freedesktop.portal.Documents' requested by ':1.2' (uid=1000 pid=2121960 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Successfully activated service 'org.freedesktop.portal.Documents'
+
+(/usr/libexec/xdg-desktop-portal:2121960): xdg-desktop-portal-WARNING **: 14:49:24.851: Choosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.2' (uid=1000 pid=2121960 comm="/usr/libexec/xdg-desktop-portal")
+Accepting client connections on sockets: QList("wayland-test")
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+kbuildsycoca6 running...
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+kwin_core: KGlobalAcceld inited
+kwin_core: Configured compositor not supported by Platform. Falling back to defaults
+kwin_core: Attempting to load the QPainter scene
+kwin_core: QPainter compositing has been successfully initialized
+kwin_core: Empty tiles configuration for monitor "d3b3d9bc-06de-5748-bbfe-56dd26acb3ce" : Creating default setup
+kf.coreaddons: The plugin "/usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/plugins/waytoys_zones_bridge.so" explicitly states an 'Id' in the embedded metadata. This value should be removed, the resulting pluginId will not be affected by it
+kf.coreaddons: The plugin "/usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/plugins/logi_flow_bridge.so" explicitly states an 'Id' in the embedded metadata. This value should be removed, the resulting pluginId will not be affected by it
+kwin_screencast: Failed to connect PipeWire context
+kwin_core: Effect is not supported:  "blendchanges"
+kwin_core: Effect is not supported:  "blur"
+kwin_core: Effect is not supported:  "colorpicker"
+kwin_core: Effect is not supported:  "contrast"
+kwin_core: Successfully loaded plugin effect:  "highlightwindow"
+kwin_core: Successfully loaded plugin effect:  "kscreen"
+kwin_core: Successfully loaded plugin effect:  "outputlocator"
+kwin_core: Effect is not supported:  "overview"
+kwin_core: Successfully loaded plugin effect:  "screenedge"
+kwin_core: Effect is not supported:  "screenshot"
+kwin_core: Effect is not supported:  "screentransform"
+kwin_core: Effect is not supported:  "shakecursor"
+kwin_core: Effect is not supported:  "slide"
+kwin_core: Effect is not supported:  "slidingpopups"
+kwin_core: Effect is not supported:  "startupfeedback"
+kwin_core: Effect is not supported:  "systembell"
+kwin_core: Effect is not supported:  "tileseditor"
+kwin_core: Effect is not supported:  "windowview"
+kwin_core: Successfully loaded plugin effect:  "zoom"
+KWIN_UTILS: Interfaces found for "/usr/libexec/xdg-desktop-portal-gtk" "X-KDE-Wayland-Interfaces" : QList()
+kwin_core: Interface "org_kde_plasma_window_management" not in X-KDE-Wayland-Interfaces of "/usr/libexec/xdg-desktop-portal-gtk"
+kwin_core: Interface "org_kde_plasma_activation_feedback" not in X-KDE-Wayland-Interfaces of "/usr/libexec/xdg-desktop-portal-gtk"
+kwin_core: Interface "kde_lockscreen_overlay_v1" not in X-KDE-Wayland-Interfaces of "/usr/libexec/xdg-desktop-portal-gtk"
+kwin_core: Interface "org_kde_kwin_fake_input" not in X-KDE-Wayland-Interfaces of "/usr/libexec/xdg-desktop-portal-gtk"
+kwin_core: Interface "org_kde_kwin_keystate" not in X-KDE-Wayland-Interfaces of "/usr/libexec/xdg-desktop-portal-gtk"
+kwin_core: Interface "zkde_screencast_unstable_v1" not in X-KDE-Wayland-Interfaces of "/usr/libexec/xdg-desktop-portal-gtk"
+kwin_core: Effect is not supported:  "dimscreen"
+kwin_core: Effect is not supported:  "fullscreen"
+kwin_core: Effect is not supported:  "frozenapp"
+kwin_core: Effect is not supported:  "squash"
+kwin_core: Effect is not supported:  "windowaperture"
+kwin_core: Effect is not supported:  "scale"
+kwin_core: Effect is not supported:  "maximize"
+kwin_core: Effect is not supported:  "fadingpopups"
+kwin_core: Effect is not supported:  "dialogparent"
+kwin_core: Effect is not supported:  "logout"
+kwin_core: Effect is not supported:  "login"
+kwin_core: Effect is not supported:  "sessionquit"
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Activating service name='org.gtk.vfs.Daemon' requested by ':1.5' (uid=1000 pid=2121985 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Activating service name='org.a11y.Bus' requested by ':1.9' (uid=1000 pid=2121985 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[2122024]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=2121985 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2122024]: Successfully activated service 'org.a11y.atspi.Registry'
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:2121960): xdg-desktop-portal-WARNING **: 14:49:25.202: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:2121960): xdg-desktop-portal-WARNING **: 14:49:25.203: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:2121960): xdg-desktop-portal-WARNING **: 14:49:25.203: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Activating service name='org.freedesktop.impl.portal.desktop.kde' requested by ':1.2' (uid=1000 pid=2121960 comm="/usr/libexec/xdg-desktop-portal")
+KWIN_UTILS: Interfaces found for "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "X-KDE-Wayland-Interfaces" : QList("org_kde_kwin_fake_input", "org_kde_plasma_window_management", "zkde_screencast_unstable_v1")
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_plasma_window_management"
+kwin_core: Interface "org_kde_plasma_activation_feedback" not in X-KDE-Wayland-Interfaces of "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde"
+kwin_core: Interface "kde_lockscreen_overlay_v1" not in X-KDE-Wayland-Interfaces of "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_kwin_fake_input"
+kwin_core: Interface "org_kde_kwin_keystate" not in X-KDE-Wayland-Interfaces of "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "zkde_screencast_unstable_v1"
+KWIN_UTILS: Interfaces found for "/home/mark/Sources/way-toys/target/release/waytoys-paste" "X-KDE-Wayland-Interfaces" : QList("org_kde_plasma_window_management", "org_kde_kwin_keystate", "org_kde_kwin_fake_input")
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_plasma_window_management"
+kwin_core: Interface "org_kde_plasma_activation_feedback" not in X-KDE-Wayland-Interfaces of "/home/mark/Sources/way-toys/target/release/waytoys-paste"
+kwin_core: Interface "kde_lockscreen_overlay_v1" not in X-KDE-Wayland-Interfaces of "/home/mark/Sources/way-toys/target/release/waytoys-paste"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_fake_input"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_keystate"
+kwin_core: Interface "zkde_screencast_unstable_v1" not in X-KDE-Wayland-Interfaces of "/home/mark/Sources/way-toys/target/release/waytoys-paste"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_plasma_window_management"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_kwin_fake_input"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "zkde_screencast_unstable_v1"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_plasma_window_management"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_kwin_fake_input"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "zkde_screencast_unstable_v1"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_plasma_window_management"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_kwin_fake_input"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "zkde_screencast_unstable_v1"
+KWIN_UTILS: Could not find the desktop file for "/tmp/waytoys-qt-paste-q70hwoog/probe"
+kwin_core: Interface "org_kde_plasma_window_management" not in X-KDE-Wayland-Interfaces of "/tmp/waytoys-qt-paste-q70hwoog/probe"
+kwin_core: Interface "org_kde_plasma_activation_feedback" not in X-KDE-Wayland-Interfaces of "/tmp/waytoys-qt-paste-q70hwoog/probe"
+kwin_core: Interface "kde_lockscreen_overlay_v1" not in X-KDE-Wayland-Interfaces of "/tmp/waytoys-qt-paste-q70hwoog/probe"
+kwin_core: Interface "org_kde_kwin_fake_input" not in X-KDE-Wayland-Interfaces of "/tmp/waytoys-qt-paste-q70hwoog/probe"
+kwin_core: Interface "org_kde_kwin_keystate" not in X-KDE-Wayland-Interfaces of "/tmp/waytoys-qt-paste-q70hwoog/probe"
+kwin_core: Interface "zkde_screencast_unstable_v1" not in X-KDE-Wayland-Interfaces of "/tmp/waytoys-qt-paste-q70hwoog/probe"
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.desktop.kde'
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_plasma_window_management"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_kwin_fake_input"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "zkde_screencast_unstable_v1"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_plasma_window_management"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "zkde_screencast_unstable_v1"
+
+(/usr/libexec/xdg-desktop-portal:2121960): xdg-desktop-portal-WARNING **: 14:49:25.351: Failed connect to PipeWire: Couldn't connect to PipeWire
+dbus-daemon[2121948]: [session uid=1000 pid=2121948 pidfd=4] Successfully activated service 'org.freedesktop.portal.Desktop'
+KWIN_UTILS: Could not find the desktop file for "/usr/bin/wl-copy"
+kwin_core: Interface "org_kde_plasma_window_management" not in X-KDE-Wayland-Interfaces of "/usr/bin/wl-copy"
+kwin_core: Interface "org_kde_plasma_activation_feedback" not in X-KDE-Wayland-Interfaces of "/usr/bin/wl-copy"
+kwin_core: Interface "kde_lockscreen_overlay_v1" not in X-KDE-Wayland-Interfaces of "/usr/bin/wl-copy"
+kwin_core: Interface "org_kde_kwin_fake_input" not in X-KDE-Wayland-Interfaces of "/usr/bin/wl-copy"
+kwin_core: Interface "org_kde_kwin_keystate" not in X-KDE-Wayland-Interfaces of "/usr/bin/wl-copy"
+kwin_core: Interface "zkde_screencast_unstable_v1" not in X-KDE-Wayland-Interfaces of "/usr/bin/wl-copy"
+KWIN_UTILS: Could not find the desktop file for "/usr/bin/wl-copy"
+KWIN_UTILS: Interfaces found for "/home/mark/Sources/way-toys/target/release/waytoys-paste" "X-KDE-Wayland-Interfaces" : QList("org_kde_plasma_window_management", "org_kde_kwin_keystate", "org_kde_kwin_fake_input")
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_plasma_window_management"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_fake_input"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_keystate"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_plasma_window_management"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_keystate"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_fake_input"
+paste trace: captured=true
+KWIN_UTILS: Interfaces found for "/home/mark/Sources/way-toys/target/release/waytoys-paste" "X-KDE-Wayland-Interfaces" : QList("org_kde_plasma_window_management", "org_kde_kwin_keystate", "org_kde_kwin_fake_input")
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_plasma_window_management"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_fake_input"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_keystate"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_plasma_window_management"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_fake_input"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_keystate"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_plasma_window_management"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_fake_input"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_keystate"
+paste trace: picker exited, paste=Some(false)
+Meta+V maps the picker and a second press closes it; the original window stays open.
+KWIN_UTILS: Interfaces found for "/home/mark/Sources/way-toys/target/release/waytoys-paste" "X-KDE-Wayland-Interfaces" : QList("org_kde_plasma_window_management", "org_kde_kwin_keystate", "org_kde_kwin_fake_input")
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_plasma_window_management"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_fake_input"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_keystate"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_plasma_window_management"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_keystate"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_fake_input"
+paste trace: captured=true
+KWIN_UTILS: Interfaces found for "/home/mark/Sources/way-toys/target/release/waytoys-paste" "X-KDE-Wayland-Interfaces" : QList("org_kde_plasma_window_management", "org_kde_kwin_keystate", "org_kde_kwin_fake_input")
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_plasma_window_management"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_fake_input"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_keystate"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_plasma_window_management"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_fake_input"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_keystate"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_plasma_window_management"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_fake_input"
+kwin_core: authorized "/home/mark/Sources/way-toys/target/release/waytoys-paste" "org_kde_kwin_keystate"
+KWIN_UTILS: Could not find the desktop file for "/usr/bin/wl-copy"
+paste trace: copied focused=true
+paste trace: picker exited, paste=Some(true)
+kwin_core: Could not find window with uuid "{a5a28540-0229-4734-a89f-e9f54ebf3e58}"
+paste trace: match=true picker=false modifiers=0
+KWIN_UTILS: Could not find the desktop file for "/usr/bin/wl-paste"
+kwin_core: Interface "org_kde_plasma_window_management" not in X-KDE-Wayland-Interfaces of "/usr/bin/wl-paste"
+kwin_core: Interface "org_kde_plasma_activation_feedback" not in X-KDE-Wayland-Interfaces of "/usr/bin/wl-paste"
+kwin_core: Interface "kde_lockscreen_overlay_v1" not in X-KDE-Wayland-Interfaces of "/usr/bin/wl-paste"
+kwin_core: Interface "org_kde_kwin_fake_input" not in X-KDE-Wayland-Interfaces of "/usr/bin/wl-paste"
+kwin_core: Interface "org_kde_kwin_keystate" not in X-KDE-Wayland-Interfaces of "/usr/bin/wl-paste"
+kwin_core: Interface "zkde_screencast_unstable_v1" not in X-KDE-Wayland-Interfaces of "/usr/bin/wl-paste"
+Picker selection replaced the newer clipboard with the older entry.
+Click inserted text in the original Wayland window: {"bytes": 52, "kind": "text", "sha256": "2f6aeeb1c5eadfc5cbefc37f33c6d97b581ae4c07b5af3231c49a0c1220dadcf"}
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "zkde_screencast_unstable_v1"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "zkde_screencast_unstable_v1"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "zkde_screencast_unstable_v1"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "zkde_screencast_unstable_v1"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "zkde_screencast_unstable_v1"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_kwin_fake_input"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_kwin_fake_input"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_kwin_fake_input"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_kwin_fake_input"
+kwin_core: authorized "/usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde" "org_kde_kwin_fake_input"
+Gdk-Message: 14:49:27.985: Error reading events from display: Broken pipe
+The Wayland connection broke. Did the Wayland compositor die?
+QThreadStorage: Thread 0x5652d6e4f4c0 exited after QThreadStorage 8 destroyed
+A connection to the bus can't be made

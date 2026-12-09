@@ -1,6 +1,8 @@
 # 클립보드 기록
 
-**Meta(Windows 키)+V**로 기록 창을 연다. 텍스트나 이미지 항목을 누르면 클립보드에 다시 복사하고 창을 닫는다. 원래 앱에서 **Ctrl+V**로 붙여넣는다. 검색한 뒤 위·아래 방향키와 Enter로 선택할 수도 있다. Esc, 창 밖 클릭 또는 Meta+V를 다시 누르면 닫는다.
+붙여넣을 앱에 커서를 두고 **Meta(Windows 키)+V**로 기록 창을 연다. 텍스트나 이미지 항목을 클릭하거나 방향키와 Enter로 고른다. KDE Wayland에서는 클립보드에 다시 복사하고 기록 창을 닫은 뒤 원래 창이 활성화되면 **Ctrl+V**를 보낸다. Esc, 창 밖 클릭 또는 Meta+V 재입력으로 기록 창을 닫는다.
+
+KDE Wayland의 자동 붙여넣기는 설치 스크립트가 등록한 Waytoys desktop entry와 원래 창의 포커스를 사용한다. 화면이 잠기거나 포커스가 다른 창으로 이동하면 입력을 건너뛴다. X11, 자동 붙여넣기 대상 창이 없는 경우, 별도 붙여넣기 단축키를 쓰는 앱에서는 선택 후 원래 앱의 붙여넣기 키를 누른다.
 
 ‘고정’을 누른 항목은 목록 위에 표시되며, Waytoys를 재시작하거나 최근 기록을 지워도 남는다. 삭제하려면 먼저 고정을 해제한다. 텍스트·이미지·고정 필터와 검색을 함께 사용할 수 있다. 검색은 텍스트 원문을 대상으로 하며 이미지 OCR은 하지 않는다.
 
@@ -17,7 +19,7 @@ sh scripts/install-paste.sh --shortcut
 
 설정의 **클립보드 → 클립보드 기록 수집**을 켠다. 처음 설치할 때는 꺼져 있다. 기록 창 위쪽 체크박스로도 수집을 켜고 끌 수 있다. 수집을 꺼도 저장한 기록과 고정 항목은 유지되며 선택할 수 있다. 실행기가 켜져 있는 동안 수집한다. 다음 로그인부터 자동으로 수집하려면 일반 설정의 **로그인 실행**도 켠다.
 
-설정 창과 실행 파일은 같은 빌드를 사용한다. release 빌드로 바꾸면 사용자 desktop entry의 실행 경로도 갱신한다.
+설정 창과 실행 파일은 같은 빌드를 사용한다. release 빌드로 바꾸거나 기존 설치에 자동 붙여넣기를 적용할 때는 사용자 desktop entry를 갱신한다.
 
 ```bash
 cargo build --workspace --release --locked
@@ -30,7 +32,7 @@ Windows의 PVE 웹 콘솔은 호스트 Windows가 Meta+V를 먼저 처리할 수
 
 ## 단축키 충돌과 복구
 
-설치 스크립트는 공용 Waytoys 아이콘과 `~/.local/share/applications/org.waytoys.Paste.desktop`을 만들고(기록 창 app_id `org.waytoys.Paste`) **Meta+V만** Waytoys에 할당한다. KDE Plasma의 기존 `show-on-mouse-pos` 동작은 백업 후 해당 키만 해제한다. 다른 앱이 쓰고 있으면 덮어쓰지 않고 오류를 낸다. Meta+Shift+S와 PrintScreen은 건드리지 않는다. `--shortcut` 없이 설치하면 키 할당은 바뀌지 않는다.
+설치 스크립트는 공용 Waytoys 아이콘과 `~/.local/share/applications/org.waytoys.Paste.desktop`을 만들고(기록 창 app_id `org.waytoys.Paste`) KDE Wayland에서 자동 붙여넣기에 필요한 창 상태·수정키 상태·키 입력 인터페이스를 선언한다. `--shortcut`을 지정하면 KDE Plasma의 기존 `show-on-mouse-pos` 동작을 백업하고 Meta+V를 Waytoys에 할당한다. 다른 앱이 해당 키를 쓰고 있으면 오류를 표시하고 그 할당을 보존한다.
 
 백업은 `$XDG_STATE_HOME/waytoys/paste-shortcut.json`(기본 `~/.local/state/waytoys/`)에 있다. 이전 할당으로 되돌리려면 다음을 실행한다.
 

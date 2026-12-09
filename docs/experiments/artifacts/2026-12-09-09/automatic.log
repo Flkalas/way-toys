@@ -1,0 +1,45 @@
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.1' (uid=1000 pid=2123487 comm="kwin_wayland --x11-display :90 --socket wayland-te")
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.2' (uid=1000 pid=2123490 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Activating service name='org.freedesktop.portal.Documents' requested by ':1.2' (uid=1000 pid=2123490 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Successfully activated service 'org.freedesktop.portal.Documents'
+
+(/usr/libexec/xdg-desktop-portal:2123490): xdg-desktop-portal-WARNING **: 14:51:01.349: Choosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.2' (uid=1000 pid=2123490 comm="/usr/libexec/xdg-desktop-portal")
+Accepting client connections on sockets: QList("wayland-test")
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+kbuildsycoca6 running...
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+kwin_core: Configured compositor not supported by Platform. Falling back to defaults
+kf.coreaddons: The plugin "/usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/plugins/waytoys_zones_bridge.so" explicitly states an 'Id' in the embedded metadata. This value should be removed, the resulting pluginId will not be affected by it
+kf.coreaddons: The plugin "/usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/plugins/logi_flow_bridge.so" explicitly states an 'Id' in the embedded metadata. This value should be removed, the resulting pluginId will not be affected by it
+kwin_screencast: Failed to connect PipeWire context
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Activating service name='org.gtk.vfs.Daemon' requested by ':1.5' (uid=1000 pid=2123515 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Activating service name='org.a11y.Bus' requested by ':1.9' (uid=1000 pid=2123515 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[2123556]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=2123515 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2123556]: Successfully activated service 'org.a11y.atspi.Registry'
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:2123490): xdg-desktop-portal-WARNING **: 14:51:01.740: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:2123490): xdg-desktop-portal-WARNING **: 14:51:01.740: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:2123490): xdg-desktop-portal-WARNING **: 14:51:01.740: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Activating service name='org.freedesktop.impl.portal.desktop.kde' requested by ':1.2' (uid=1000 pid=2123490 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.desktop.kde'
+
+(/usr/libexec/xdg-desktop-portal:2123490): xdg-desktop-portal-WARNING **: 14:51:01.920: Failed connect to PipeWire: Couldn't connect to PipeWire
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Successfully activated service 'org.freedesktop.portal.Desktop'
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Activating service name='org.freedesktop.systemd1' requested by ':1.1' (uid=1000 pid=2123487 comm="kwin_wayland --x11-display :90 --socket wayland-te")
+dbus-daemon[2123480]: [session uid=1000 pid=2123480 pidfd=4] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+kf.kio.gui: Failed to determine systemd version, falling back to extremely legacy forking mode.
+Meta+V maps the picker and a second press closes it; the original window stays open.
+Picker selection replaced the newer clipboard with the older entry.
+Click inserted text in the original Wayland window: {"bytes": 52, "kind": "text", "sha256": "2f6aeeb1c5eadfc5cbefc37f33c6d97b581ae4c07b5af3231c49a0c1220dadcf"}
+Enter appended the second item in the original Wayland window: {"bytes": 83, "kind": "text", "sha256": "3f1c468b2bc74ce4897772948fa17ea6ca0fdd553bdb08d0f396c17dffa39a92"}
+Gdk-Message: 14:51:04.486: Error reading events from display: Broken pipe
+The Wayland connection broke. Did the Wayland compositor die?
+QThreadStorage: Thread 0x55716d8b64c0 exited after QThreadStorage 8 destroyed
+A connection to the bus can't be made

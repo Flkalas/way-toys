@@ -17,14 +17,30 @@ class Probe : public QWidget {
 public:
     QTextEdit* editor;
     QString output;
-    explicit Probe(QString path) : output(std::move(path)) {
+    bool insertText;
+    explicit Probe(QString path, bool insertText = false) : output(std::move(path)), insertText(insertText) {
         setWindowTitle("WaytoysPasteProbe");
         auto* layout=new QVBoxLayout(this);
         layout->addWidget(new QLabel(QString::fromUtf8("Ctrl+1 텍스트 복사 · Ctrl+2 이미지 복사 · Ctrl+3 민감 표시 · Ctrl+V 검사")));
         editor=new QTextEdit;
-        editor->setPlainText(QString::fromUtf8("Waytoys clipboard 한글 확인\n두 번째 줄 · 27"));
+        if (insertText) {
+            connect(editor, &QTextEdit::textChanged, this, [this] {
+                recordText(editor->toPlainText().toUtf8());
+            });
+        } else {
+            editor->setPlainText(QString::fromUtf8("Waytoys clipboard 한글 확인\n두 번째 줄 · 27"));
+        }
         layout->addWidget(editor);
+        editor->setFocus();
         resize(600,280);
+    }
+    void record(const QJsonObject& result) {
+        QFile file(output);
+        if (file.open(QIODevice::Append)) file.write(QJsonDocument(result).toJson(QJsonDocument::Compact) + '\n');
+    }
+    void recordText(const QByteArray& value) {
+        auto hash = QCryptographicHash::hash(value, QCryptographicHash::Sha256).toHex();
+        record({{"kind", "text"}, {"bytes", value.size()}, {"sha256", QString(hash)}});
     }
     bool eventFilter(QObject*,QEvent* event) override {
         if(event->type()!=QEvent::KeyPress) return false;
@@ -38,16 +54,25 @@ public:
             clipboard->setImage(image);return true;
         }
         if(key->key()==Qt::Key_3){auto* mime=new QMimeData;mime->setText("DO_NOT_SAVE_TEST_SECRET_27");mime->setData("x-kde-passwordManagerHint","secret");clipboard->setMimeData(mime);return true;}
-        if(key->key()==Qt::Key_V){
-            QJsonObject result;
+        if(key->key()==Qt::Key_V && !insertText){
             if(clipboard->mimeData()->hasImage()){
                 auto image=clipboard->image().convertToFormat(QImage::Format_RGBA8888);
                 QByteArray pixels;for(int y=0;y<image.height();y++)pixels.append(reinterpret_cast<const char*>(image.constScanLine(y)),image.width()*4);
-                result={{"kind","image"},{"width",image.width()},{"height",image.height()},{"sha256",QString(QCryptographicHash::hash(pixels,QCryptographicHash::Sha256).toHex())}};
-            }else{auto value=clipboard->text().toUtf8();result={{"kind","text"},{"bytes",value.size()},{"sha256",QString(QCryptographicHash::hash(value,QCryptographicHash::Sha256).toHex())}};}
-            QFile file(output);if(file.open(QIODevice::Append))file.write(QJsonDocument(result).toJson(QJsonDocument::Compact)+'\n');return true;
+                record({{"kind","image"},{"width",image.width()},{"height",image.height()},{"sha256",QString(QCryptographicHash::hash(pixels,QCryptographicHash::Sha256).toHex())}});
+            } else {
+                recordText(clipboard->text().toUtf8());
+            }
+            return true;
         }
         return false;
     }
 };
-int main(int argc,char** argv){QApplication app(argc,argv);QApplication::setDesktopFileName("org.waytoys.PasteProbe");if(argc!=2)return 2;Probe probe(QString::fromLocal8Bit(argv[1]));app.installEventFilter(&probe);probe.show();return app.exec();}
+int main(int argc, char **argv) {
+    QApplication app(argc, argv);
+    QApplication::setDesktopFileName("org.waytoys.PasteProbe");
+    if (argc != 2 && (argc != 3 || QString::fromLocal8Bit(argv[2]) != "--insert-text")) return 2;
+    Probe probe(QString::fromLocal8Bit(argv[1]), argc == 3);
+    app.installEventFilter(&probe);
+    probe.show();
+    return app.exec();
+}

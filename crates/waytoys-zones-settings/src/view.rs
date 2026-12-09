@@ -259,7 +259,7 @@ impl App {
                 text("복사한 텍스트와 이미지가 기록됩니다. 고정 항목은 최근 기록 정리에서 보존됩니다.").size(14),
                 button("클립보드 기록 열기").padding([10,16]).on_press_maybe((state.is_some()&&!self.runtime_busy&&!self.runtime_offline).then_some(Message::OpenPaste)),
                 text("기본 단축키: Meta(Windows 키) + V").size(14),
-                text("항목을 선택하면 클립보드에 복사합니다. Ctrl+V로 붙여넣으세요.").size(13),
+                text("항목을 고르면 원래 앱에 붙여넣습니다. 자동으로 붙여넣을 수 없으면 Ctrl+V를 누르세요.").size(13),
                 text("최근 기록: 최대 100개 · 64 MiB / 고정: 최대 100개 · 128 MiB").size(12),
                 text("수집을 꺼도 저장한 기록과 고정 항목은 유지됩니다.").size(12),
             ].spacing(18).padding(12);

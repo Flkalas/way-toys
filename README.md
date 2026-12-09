@@ -45,7 +45,7 @@ cargo run -p waytoys-zones --locked -- preview crates/waytoys-zones/examples/cus
 
 [영역 캡처 설치·사용법](docs/capture.ko.md)에 따라 `sh scripts/install-capture.sh --shortcut`을 실행하면 **Meta(Windows 키)+Shift+S → 드래그 → 마우스 놓기 → Ctrl+V**로 사용할 수 있습니다. Esc 또는 오른쪽 클릭으로 취소합니다. 트레이의 ‘영역 캡처’와 설정의 ‘캡처’ 페이지에서도 시작할 수 있습니다.
 
-[클립보드 기록 설치·사용법](docs/paste.ko.md)에 따라 `sh scripts/install-paste.sh --shortcut`을 실행하고 설정의 ‘클립보드 → 기록 수집’을 켭니다. **Meta+V → 항목 선택 → Ctrl+V**로 이전 텍스트와 이미지를 다시 사용합니다. 고정한 항목은 재시작과 최근 기록 정리 후에도 남습니다. 캡처한 PNG도 기록에 들어갑니다.
+`sh scripts/install-paste.sh --shortcut`을 실행하고 설정의 ‘클립보드 → 기록 수집’을 켭니다. KDE Wayland에서는 **Meta+V → 항목 선택**으로 원래 앱에 붙여넣습니다. 자동 붙여넣기를 사용할 수 있는 창이 없으면 선택한 내용을 복사합니다. 고정한 항목은 재시작과 최근 기록 정리 후에도 남으며 캡처한 PNG도 기록에 들어갑니다. [클립보드 기록 설치·사용법](docs/paste.ko.md)
 
 오버레이 프로토타입의 실행 방법과 검증 결과는 [Wayland 오버레이 기술 검증](docs/overlay-poc.ko.md)을 참고하세요.
 

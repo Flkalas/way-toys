@@ -3286,6 +3286,7 @@ dependencies = [
  "signal-hook",
  "tempfile",
  "wayland-client",
+ "wayland-protocols-plasma",
  "wayland-protocols-wlr",
  "waytoys-core",
  "waytoys-desktop",

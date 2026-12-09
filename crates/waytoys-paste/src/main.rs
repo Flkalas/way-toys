@@ -1,3 +1,4 @@
+mod paste_target;
 mod picker;
 use std::path::PathBuf;
 use waytoys_core::{Paths, client};
@@ -18,7 +19,7 @@ fn run() -> Result<()> {
             Some("--status") => status = true,
             Some("--help" | "-h") => {
                 println!(
-                    "waytoys-paste [--status] | --daemon --data-dir PATH\nMeta+V: 텍스트·이미지 기록. 선택하면 복사하고 닫습니다. Ctrl+V로 붙여넣으세요."
+                    "waytoys-paste [--status] | --daemon --data-dir PATH\nMeta+V: 텍스트·이미지 기록. KDE Wayland에서는 항목을 선택하면 원래 창에 붙여넣습니다."
                 );
                 return Ok(());
             }

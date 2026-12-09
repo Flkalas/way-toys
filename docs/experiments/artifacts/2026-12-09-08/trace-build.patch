@@ -1,0 +1,27 @@
+--- a/crates/waytoys-paste/src/picker.rs
++++ b/crates/waytoys-paste/src/picker.rs
+@@ -1 +1 @@
+-use crate::paste_target::{PICKER_APP_ID, PasteTarget};
++use crate::paste_target::PasteTarget;
+@@ -293,0 +294 @@
++                        eprintln!("paste trace: copied focused={}", self.focused);
+@@ -558 +559,2 @@
+-    let target = PasteTarget::current().ok().flatten();
++    let target = PasteTarget::current().inspect_err(|error| eprintln!("paste trace: setup {error}")).ok().flatten();
++    eprintln!("paste trace: captured={}", target.is_some());
+@@ -577 +579 @@
+-            application_id: PICKER_APP_ID.into(),
++            application_id: "org.waytoys.Paste".into(),
+@@ -583,0 +586 @@
++    eprintln!("paste trace: picker exited, paste={:?}", paste_on_exit.as_ref().map(|paste| paste.get()));
+--- a/crates/waytoys-paste/src/paste_target.rs
++++ b/crates/waytoys-paste/src/paste_target.rs
+@@ -19 +19 @@
+-pub const PICKER_APP_ID: &str = "org.waytoys.Paste";
++const PICKER_APP_ID: &str = "org.waytoys.Paste";
+@@ -66 +65,0 @@
+-        // Window announcements arrive before the state requested for each window.
+@@ -99,0 +99 @@
++                eprintln!("paste trace: match={} picker={} modifiers={}", id == self.target, window.app_id == PICKER_APP_ID, self.focus.modifiers);
+@@ -117,0 +118 @@
++        eprintln!("paste trace: waiting for focus expired");

@@ -1,0 +1,12 @@
+1:[2026.12.09 17:55:53] Launched version: 7005001, install beta: [FALSE], debug mode: [FALSE]
+39:[2026.12.09 17:55:53] Qt version: 6.12.0 (compiled with 6.12.0)
+40:[2026.12.09 17:55:53] RHI: Vulkan probe device=Intel(R) Iris(R) Xe Graphics (TGL GT2) software=no compute=yes.
+41:[2026.12.09 17:55:53] RHI: Vulkan driver Intel open-source Mesa driver Mesa 26.2.8.
+58:[2026.12.09 17:55:54] Renderer: [QRhi] (Window)
+78:[2026.12.09 18:41:56] The top-level window is already using another graphics API for composition, 'OpenGL' is not compatible with this widget
+79:[2026.12.09 18:41:56] QRhiWidget: No QRhi
+80:[2026.12.09 18:41:56] The top-level window is already using another graphics API for composition, 'OpenGL' is not compatible with this widget
+{
+  "fractional-scaling-enabled": true,
+  "high-dpi-downscale": true
+}

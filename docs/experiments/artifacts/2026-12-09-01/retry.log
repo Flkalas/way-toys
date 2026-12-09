@@ -1,0 +1,44 @@
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.1' (uid=1000 pid=2077587 comm="kwin_wayland --virtual --socket waytoys-test --no-")
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.2' (uid=1000 pid=2077595 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Activating service name='org.freedesktop.portal.Documents' requested by ':1.2' (uid=1000 pid=2077595 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Successfully activated service 'org.freedesktop.portal.Documents'
+
+(/usr/libexec/xdg-desktop-portal:2077595): xdg-desktop-portal-WARNING **: 13:58:12.898: Choosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.2' (uid=1000 pid=2077595 comm="/usr/libexec/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2077646): Gtk-WARNING **: 13:58:12.910: cannot open display:
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/libexec/xdg-desktop-portal:2077595): xdg-desktop-portal-WARNING **: 13:58:12.927: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:2077595): xdg-desktop-portal-WARNING **: 13:58:12.928: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:2077595): xdg-desktop-portal-WARNING **: 13:58:12.928: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Activating service name='org.freedesktop.impl.portal.desktop.kde' requested by ':1.2' (uid=1000 pid=2077595 comm="/usr/libexec/xdg-desktop-portal")
+Accepting client connections on sockets: QList("waytoys-test")
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+kf.coreaddons: The plugin "/usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/plugins/waytoys_zones_bridge.so" explicitly states an 'Id' in the embedded metadata. This value should be removed, the resulting pluginId will not be affected by it
+kf.coreaddons: The plugin "/usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/plugins/logi_flow_bridge.so" explicitly states an 'Id' in the embedded metadata. This value should be removed, the resulting pluginId will not be affected by it
+kwin_screencast: Failed to connect PipeWire context
+Missing lock service: history is locked and the picker closes.
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.desktop.kde'
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.2' (uid=1000 pid=2077595 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Activating service name='org.gtk.vfs.Daemon' requested by ':1.14' (uid=1000 pid=2077770 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Activating service name='org.a11y.Bus' requested by ':1.18' (uid=1000 pid=2077770 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[2077843]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=2077770 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2077843]: Successfully activated service 'org.a11y.atspi.Registry'
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:2077595): xdg-desktop-portal-WARNING **: 13:58:13.532: Failed connect to PipeWire: Couldn't connect to PipeWire
+dbus-daemon[2077583]: [session uid=1000 pid=2077583 pidfd=4] Successfully activated service 'org.freedesktop.portal.Desktop'
+Late lock service: history unlocks and clears the connection error.
+ShowPaste: the history window is mapped and stays open.
+Lock/unlock: picker closes, copy is blocked, and saved history returns.
+Service restart: history locks during the gap and recovers without restarting Waytoys.
+Gdk-Message: 13:58:17.869: Error reading events from display: Broken pipe
+The Wayland connection broke. Did the Wayland compositor die?
+QThreadStorage: Thread 0x56546584b4c0 exited after QThreadStorage 8 destroyed
+A connection to the bus can't be made

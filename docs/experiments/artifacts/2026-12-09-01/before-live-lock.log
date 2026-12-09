@@ -1,0 +1,3 @@
+false
+{'ready': True, 'locked': True, 'enabled': True, 'error': '화면 잠금 상태 연결 실패: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.ScreenSaver was not provided by any .service files'}
+false

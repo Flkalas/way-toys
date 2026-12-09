@@ -2,6 +2,7 @@ use crate::{
     BUS, PATH, Result, monitor,
     store::{Listing, Store},
 };
+use futures_util::{FutureExt, StreamExt, pin_mut, select_biased};
 use serde::{Deserialize, Serialize};
 use std::{
     io::Write,
@@ -15,10 +16,18 @@ use std::{
 };
 use zbus::blocking::{Connection, Proxy, connection::Builder};
 
+const SCREENSAVER: &str = "org.freedesktop.ScreenSaver";
+
 pub struct State {
     pub store: Option<Store>,
     pub error: Option<String>,
     pub monitor_ready: bool,
+    lock_error: Option<String>,
+}
+impl State {
+    fn reported_error(&self) -> Option<String> {
+        self.lock_error.as_ref().or(self.error.as_ref()).cloned()
+    }
 }
 pub struct Shared {
     pub state: Mutex<State>,
@@ -27,6 +36,14 @@ pub struct Shared {
     pub epoch: AtomicU64,
     pub stop: Arc<AtomicBool>,
     directory: PathBuf,
+}
+impl Shared {
+    fn update_screen_lock(&self, locked: bool, error: Option<String>) {
+        let mut state = self.state.lock().unwrap();
+        self.epoch.fetch_add(1, Ordering::SeqCst);
+        self.locked.store(locked, Ordering::SeqCst);
+        state.lock_error = error;
+    }
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct Snapshot {
@@ -52,8 +69,8 @@ impl Api {
         }
     }
     fn with_store<T>(&self, action: impl FnOnce(&mut Store) -> Result<T>) -> zbus::fdo::Result<T> {
-        self.unlocked()?;
         let mut state = self.shared.state.lock().unwrap();
+        self.unlocked()?;
         let store = state.store.as_mut().ok_or_else(|| {
             failed("기록 파일 오류 · 원본 보존. 파일을 복구한 뒤 다시 읽어 주세요")
         })?;
@@ -69,7 +86,7 @@ impl Api {
         let state = self.shared.state.lock().unwrap();
         (
             state.monitor_ready && state.store.is_some(),
-            state.error.clone().unwrap_or_default(),
+            state.reported_error().unwrap_or_default(),
         )
     }
     fn set_recording(&self, enabled: bool) {
@@ -95,7 +112,7 @@ impl Api {
             enabled: self.shared.enabled.load(Ordering::SeqCst),
             locked,
             ready: state.monitor_ready && state.store.is_some(),
-            error: state.error.clone(),
+            error: state.reported_error(),
             directory: self.directory(),
         })
         .map_err(failed)
@@ -139,6 +156,45 @@ impl Api {
         self.shared.stop.store(true, Ordering::SeqCst);
     }
 }
+
+async fn follow_screen_lock(connection: &zbus::Connection, shared: &Shared) -> Result<()> {
+    let saver = zbus::Proxy::new(connection, SCREENSAVER, "/ScreenSaver", SCREENSAVER).await?;
+    let mut owners = saver.receive_owner_changed().await?;
+    let mut signals = saver.receive_signal("ActiveChanged").await?;
+    let follow = async {
+        let initial = saver.call_method("GetActive", &()).await?;
+        shared.update_screen_lock(initial.body().deserialize()?, None);
+        while let Some(signal) = signals.next().await {
+            // Signals queued before the snapshot are already reflected in it.
+            if signal.recv_position() > initial.recv_position() {
+                shared.update_screen_lock(signal.body().deserialize()?, None);
+            }
+        }
+        Err("화면 잠금 상태 감시가 종료됐습니다".into())
+    }
+    .fuse();
+    pin_mut!(follow);
+    select_biased! {
+        owner = owners.next().fuse() => {
+            owner.ok_or("화면 잠금 서비스 감시가 종료됐습니다")?;
+            Ok(())
+        }
+        result = follow => result,
+    }
+}
+
+async fn watch_screen_lock(connection: zbus::Connection, shared: Arc<Shared>) {
+    loop {
+        match follow_screen_lock(&connection, &shared).await {
+            Ok(()) => shared.update_screen_lock(true, None),
+            Err(error) => {
+                shared.update_screen_lock(true, Some(format!("화면 잠금 상태 연결 실패: {error}")));
+                futures_timer::Delay::new(Duration::from_secs(1)).await;
+            }
+        }
+    }
+}
+
 pub fn run(directory: PathBuf) -> Result<()> {
     let stop = Arc::new(AtomicBool::new(false));
     for signal in [signal_hook::consts::SIGTERM, signal_hook::consts::SIGINT] {
@@ -153,6 +209,7 @@ pub fn run(directory: PathBuf) -> Result<()> {
             store,
             error,
             monitor_ready: false,
+            lock_error: None,
         }),
         enabled: AtomicBool::new(false),
         locked: AtomicBool::new(true),
@@ -170,31 +227,11 @@ pub fn run(directory: PathBuf) -> Result<()> {
             },
         )?
         .build()?;
-    let watcher = shared.clone();
-    let watch_bus = connection.clone();
-    std::thread::spawn(move || {
-        let result = (|| -> Result<()> {
-            let saver = Proxy::new(
-                &watch_bus,
-                "org.freedesktop.ScreenSaver",
-                "/ScreenSaver",
-                "org.freedesktop.ScreenSaver",
-            )?;
-            let signals = saver.receive_signal("ActiveChanged")?;
-            let locked: bool = saver.call("GetActive", &())?;
-            watcher.locked.store(locked, Ordering::SeqCst);
-            for event in signals {
-                let locked = event.body().deserialize::<bool>().unwrap_or(true);
-                watcher.epoch.fetch_add(1, Ordering::SeqCst);
-                watcher.locked.store(locked, Ordering::SeqCst);
-            }
-            Ok(())
-        })();
-        if let Err(e) = result {
-            watcher.locked.store(true, Ordering::SeqCst);
-            watcher.state.lock().unwrap().error = Some(format!("화면 잠금 상태 연결 실패: {e}"));
-        }
-    });
+    let watch_bus = connection.inner();
+    let lock_watcher = watch_bus.executor().spawn(
+        watch_screen_lock(watch_bus.clone(), shared.clone()),
+        "watch screen lock",
+    );
     let watcher = shared.clone();
     let monitor = std::thread::spawn(move || {
         while !watcher.stop.load(Ordering::SeqCst) {
@@ -215,6 +252,7 @@ pub fn run(directory: PathBuf) -> Result<()> {
         std::thread::sleep(Duration::from_millis(100));
     }
     let _ = monitor.join();
+    drop(lock_watcher);
     drop(connection);
     Ok(())
 }

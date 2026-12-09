@@ -1,0 +1,4 @@
+Started waytoys-clipboard-paste-2079230-0.scope - [systemd-run] /usr/bin/wl-copy --type "text/plain;charset=utf-8".
+Started waytoys-clipboard-paste-2079230-1.scope - [systemd-run] /usr/bin/wl-copy --type "text/plain;charset=utf-8".
+Started waytoys-clipboard-paste-2079230-2.scope - [systemd-run] /usr/bin/wl-copy --type "text/plain;charset=utf-8".
+Started waytoys-clipboard-paste-2079230-3.scope - [systemd-run] /usr/bin/wl-copy --type "text/plain;charset=utf-8".

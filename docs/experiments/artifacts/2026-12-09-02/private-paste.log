@@ -1,0 +1,64 @@
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.1' (uid=1000 pid=2107239 comm="kwin_wayland --virtual --socket wayland-test --no-")
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.2' (uid=1000 pid=2107242 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Activating service name='org.freedesktop.portal.Documents' requested by ':1.2' (uid=1000 pid=2107242 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Successfully activated service 'org.freedesktop.portal.Documents'
+
+(/usr/libexec/xdg-desktop-portal:2107242): xdg-desktop-portal-WARNING **: 14:32:42.588: Choosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.2' (uid=1000 pid=2107242 comm="/usr/libexec/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:2107267): Gtk-WARNING **: 14:32:42.617: cannot open display:
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Activated service 'org.freedesktop.impl.portal.desktop.gtk' failed: Process org.freedesktop.impl.portal.desktop.gtk exited with status 1
+
+(/usr/libexec/xdg-desktop-portal:2107242): xdg-desktop-portal-WARNING **: 14:32:42.644: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:2107242): xdg-desktop-portal-WARNING **: 14:32:42.645: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:2107242): xdg-desktop-portal-WARNING **: 14:32:42.645: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Activating service name='org.freedesktop.impl.portal.desktop.kde' requested by ':1.2' (uid=1000 pid=2107242 comm="/usr/libexec/xdg-desktop-portal")
+Accepting client connections on sockets: QList("wayland-test")
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+kbuildsycoca6 running...
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+kf.coreaddons: The plugin "/usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/plugins/waytoys_zones_bridge.so" explicitly states an 'Id' in the embedded metadata. This value should be removed, the resulting pluginId will not be affected by it
+kf.coreaddons: The plugin "/usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/plugins/logi_flow_bridge.so" explicitly states an 'Id' in the embedded metadata. This value should be removed, the resulting pluginId will not be affected by it
+kwin_screencast: Failed to connect PipeWire context
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.desktop.kde'
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.2' (uid=1000 pid=2107242 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Activating service name='org.gtk.vfs.Daemon' requested by ':1.13' (uid=1000 pid=2107310 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Activating service name='org.a11y.Bus' requested by ':1.18' (uid=1000 pid=2107310 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[2107350]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=2107310 comm="/usr/libexec/xdg-desktop-portal-gtk")
+dbus-daemon[2107350]: Successfully activated service 'org.a11y.atspi.Registry'
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:2107242): xdg-desktop-portal-WARNING **: 14:32:43.665: Failed connect to PipeWire: Couldn't connect to PipeWire
+dbus-daemon[2107238]: [session uid=1000 pid=2107238 pidfd=4] Successfully activated service 'org.freedesktop.portal.Desktop'
+KWin fake input version 4 is unavailable
+The Wayland connection broke. Did the Wayland compositor die?
+Gdk-Message: 14:32:44.368: Error reading events from display: Broken pipe
+QThreadStorage: Thread 0x5561da2344c0 exited after QThreadStorage 8 destroyed
+A connection to the bus can't be made
+Traceback (most recent call last):
+  File "/home/mark/Sources/way-toys/docs/experiments/artifacts/2026-12-09-02/reproduce.py", line 170, in <module>
+    test(args.binaries.resolve(), args.protocol.resolve())
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mark/Sources/way-toys/docs/experiments/artifacts/2026-12-09-02/reproduce.py", line 136, in test
+    key(KEY_CTRL, KEY_1)
+    ~~~^^^^^^^^^^^^^^^^^
+  File "/home/mark/Sources/way-toys/docs/experiments/artifacts/2026-12-09-02/reproduce.py", line 107, in key
+    run(work / 'input', socket, *(str(key) for key in keys))
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mark/Sources/way-toys/docs/experiments/artifacts/2026-12-09-02/reproduce.py", line 93, in run
+    return subprocess.check_output(argv, env=env, timeout=12)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 472, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '(PosixPath('/tmp/waytoys-qt-paste-xvzch90h/input'), PosixPath('/tmp/waytoys-qt-paste-xvzch90h/wayland-test'), '29', '2')' returned non-zero exit status 1.

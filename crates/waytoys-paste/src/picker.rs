@@ -1,6 +1,11 @@
 use crate::paste_target::{PICKER_APP_ID, PasteTarget};
 use iced::{
-    Element, Font, Length, Subscription, Task, Theme, keyboard,
+    Element, Font, Length, Rectangle, Subscription, Task, Theme, Vector,
+    advanced::widget::{
+        Id, Operation, operate,
+        operation::{Outcome, Scrollable, scrollable as scroll_operation},
+    },
+    keyboard,
     widget::{
         button, checkbox, column, container, image, row, scrollable, space, text, text_input,
     },
@@ -21,6 +26,63 @@ use waytoys_paste::{
     store::PAGE_SIZE,
 };
 const FONT: Font = Font::with_name("Noto Sans CJK KR");
+const HISTORY_LIST: &str = "paste-history";
+const SELECTED_ENTRY: &str = "paste-history-selection";
+
+#[derive(Default)]
+struct RevealSelection {
+    viewport: Option<(Rectangle, f32)>,
+    entry: Option<Rectangle>,
+}
+
+impl Operation<Message> for RevealSelection {
+    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation<Message>)) {
+        operate(self);
+    }
+
+    fn scrollable(
+        &mut self,
+        id: Option<&Id>,
+        bounds: Rectangle,
+        _content_bounds: Rectangle,
+        translation: Vector,
+        _state: &mut dyn Scrollable,
+    ) {
+        if id == Some(&Id::new(HISTORY_LIST)) {
+            self.viewport = Some((bounds, translation.y));
+        }
+    }
+
+    fn container(&mut self, id: Option<&Id>, bounds: Rectangle) {
+        if id == Some(&Id::new(SELECTED_ENTRY)) {
+            self.entry = Some(bounds);
+        }
+    }
+
+    fn finish(&self) -> Outcome<Message> {
+        let (Some((viewport, current)), Some(entry)) = (self.viewport, self.entry) else {
+            return Outcome::None;
+        };
+
+        // Use the laid-out row bounds so wrapped text and thumbnails can have different heights.
+        let top = entry.y - viewport.y;
+        let bottom = top + entry.height - viewport.height;
+        let offset = current.clamp(bottom.min(top), top);
+
+        if offset == current {
+            return Outcome::None;
+        }
+
+        Outcome::Chain(Box::new(scroll_operation::scroll_to(
+            Id::new(HISTORY_LIST),
+            scroll_operation::AbsoluteOffset {
+                x: None,
+                y: Some(offset),
+            },
+        )))
+    }
+}
+
 static CLOSE: OnceLock<async_channel::Receiver<()>> = OnceLock::new();
 struct Control {
     tx: async_channel::Sender<()>,
@@ -166,6 +228,14 @@ impl App {
             move |r| Message::Loaded(version, r),
         )
     }
+    fn load_from_start(&mut self) -> Task<Message> {
+        self.selected = 0;
+        self.version += 1;
+        Task::batch([
+            self.load(),
+            iced::widget::operation::snap_to(HISTORY_LIST, scrollable::RelativeOffset::START),
+        ])
+    }
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Close => return iced::exit(),
@@ -178,22 +248,16 @@ impl App {
             Message::Query(value) => {
                 self.query = value;
                 self.page = 0;
-                self.selected = 0;
-                self.version += 1;
-                return self.load();
+                return self.load_from_start();
             }
             Message::Filter(filter) => {
                 self.filter = filter;
                 self.page = 0;
-                self.selected = 0;
-                self.version += 1;
-                return self.load();
+                return self.load_from_start();
             }
             Message::Page(page) => {
                 self.page = page;
-                self.selected = 0;
-                self.version += 1;
-                return self.load();
+                return self.load_from_start();
             }
             Message::Tick => {
                 if !self.working {
@@ -303,10 +367,14 @@ impl App {
             }
             Message::ClearConfirm => self.confirm = true,
             Message::ClearCancel => self.confirm = false,
-            Message::Up => self.selected = self.selected.saturating_sub(1),
+            Message::Up => {
+                self.selected = self.selected.saturating_sub(1);
+                return operate(RevealSelection::default());
+            }
             Message::Down => {
                 self.selected =
-                    (self.selected + 1).min(self.snapshot.listing.entries.len().saturating_sub(1))
+                    (self.selected + 1).min(self.snapshot.listing.entries.len().saturating_sub(1));
+                return operate(RevealSelection::default());
             }
             Message::Enter => {
                 if let Some(entry) = self.snapshot.listing.entries.get(self.selected) {
@@ -392,7 +460,7 @@ impl App {
             } else {
                 label.into()
             };
-            list = list.push(
+            let entry_row = container(
                 row![
                     button(body)
                         .width(Length::Fill)
@@ -427,6 +495,11 @@ impl App {
                 .spacing(8)
                 .align_y(iced::Alignment::Center),
             );
+            list = list.push(if index == self.selected {
+                entry_row.id(SELECTED_ENTRY)
+            } else {
+                entry_row
+            });
         }
         let pages = self.snapshot.listing.total.div_ceil(PAGE_SIZE).max(1);
         let footer = row![
@@ -453,7 +526,7 @@ impl App {
                 .on_submit(Message::Enter)
                 .padding(9),
             filters,
-            scrollable(list).height(Length::Fill),
+            scrollable(list).id(HISTORY_LIST).height(Length::Fill),
             footer,
             text(if self.paste_on_exit.is_some() {
                 "선택하면 원래 앱에 붙여넣습니다 · Esc 닫기"

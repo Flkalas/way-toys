@@ -1,0 +1,5 @@
+Baseline: selection reached item 12; its highlight was outside the viewport.
+Candidate: all 12 selections stayed visible downwards; item 2 kept its original position.
+Candidate: all selections stayed visible upwards and the first row returned to the top.
+Candidate: changing page revealed its first row.
+Candidate: search at the narrower size revealed the matching image; Enter copied item 9.

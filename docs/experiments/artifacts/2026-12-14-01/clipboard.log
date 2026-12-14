@@ -1,0 +1,6 @@
+RuntimeError: KDE did not accept Meta+V
+Private KWin session: fcitx=True
+Direct Ctrl+V accepted PNG 96x64 (18479 bytes), pixels matched.
+Picker click pasted PNG 96x64, pixels matched.
+Direct Ctrl+V accepted PNG 1536x1024 (878310 bytes), pixels matched.
+Picker click pasted PNG 1536x1024, pixels matched.

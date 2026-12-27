@@ -32,7 +32,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         [arg] if arg == "--check" => true,
         [arg] if arg == "--help" || arg == "-h" => {
             println!(
-                "waytoys-capture [--check]\n드래그한 영역을 클립보드에 복사합니다. 설정에서 자동 저장을 켜면 PNG 파일도 저장합니다.\nEsc 또는 오른쪽 클릭: 취소.\n--check: 화면 획득만 확인하며 복사하거나 저장하지 않습니다."
+                "waytoys-capture [--check]\n드래그한 영역을 클립보드에 복사하고 기본적으로 PNG 파일도 저장합니다. 설정에서 자동 저장을 끌 수 있습니다.\nEsc 또는 오른쪽 클릭: 취소.\n--check: 화면 획득만 확인하며 복사하거나 저장하지 않습니다."
             );
             return Ok(());
         }

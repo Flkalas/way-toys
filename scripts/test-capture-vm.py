@@ -2,8 +2,8 @@
 """Real VM 700 QMP keyboard/mouse capture tests; run with Windows python3.13.
 
 Requires the installed Capture shortcut and the existing isolated settings-23
-runtime. Only the explicitly named test fixture is opened/closed. PNG artifacts
-are read from the guest clipboard for verification with automatic saving off.
+runtime. Set an isolated capture directory or disable PNG auto-save in that
+profile before running. Verification reads PNG artifacts from the clipboard.
 """
 import argparse
 import hashlib

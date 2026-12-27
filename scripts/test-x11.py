@@ -53,7 +53,7 @@ def main():
         work = Path(temporary)
         env = os.environ.copy()
         env.pop('WAYLAND_DISPLAY', None)
-        env.update(XDG_SESSION_TYPE='x11', QT_QPA_PLATFORM='xcb', XDG_CURRENT_DESKTOP='KDE',
+        env.update(HOME=str(work), XDG_SESSION_TYPE='x11', QT_QPA_PLATFORM='xcb', XDG_CURRENT_DESKTOP='KDE',
                    XDG_CONFIG_HOME=str(work/'config'), XDG_DATA_HOME=str(work/'data'),
                    XDG_STATE_HOME=str(work/'state'), XDG_CACHE_HOME=str(work/'cache'),
                    XDG_RUNTIME_DIR=str(work/'runtime'), LIBGL_ALWAYS_SOFTWARE='1',
@@ -210,6 +210,10 @@ def main():
             run('xdotool', 'mouseup', '1')
             assert capture.wait(timeout=8) == 0
             png = run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
+            saved = work/'Pictures/Screenshots'
+            files = list(saved.glob('*.png'))
+            assert len(files) == 1 and files[0].read_bytes() == png
+            results['capture_auto_saved_by_default'] = True
             (out/'captured.png').write_bytes(png)
             from PIL import Image
             with Image.open(out/'captured.png') as im:
@@ -228,6 +232,7 @@ def main():
             run('xdotool', 'key', 'Escape')
             assert cancel.wait(timeout=5) == 0
             assert png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
+            assert list(saved.glob('*.png')) == files
             results['capture_cancel_preserves_clipboard'] = True
             # Exercise the X11 Iced picker and the standard UTF8_STRING copy
             # target with a real Qt consumer, including Korean and line breaks.

@@ -3,11 +3,20 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use waytoys_core::storage::JsonStore;
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct CaptureSettings {
     pub auto_save: bool,
     pub directory: Option<PathBuf>,
+}
+
+impl Default for CaptureSettings {
+    fn default() -> Self {
+        Self {
+            auto_save: true,
+            directory: None,
+        }
+    }
 }
 
 impl CaptureSettings {
@@ -35,15 +44,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn disabled_until_enabled_and_directory_survives_toggling() {
+    fn enabled_by_default_and_explicit_opt_out_preserves_directory() {
         let app = tempfile::tempdir().unwrap();
         let (mut store, mut settings) = CaptureSettings::open(app.path()).unwrap();
-        assert_eq!(settings, CaptureSettings::default());
-        assert!(!settings.auto_save);
+        assert!(settings.auto_save);
+        assert_eq!(settings.directory, None);
         assert!(!app.path().join("capture.json").exists());
         let directory = app.path().join("선택한 폴더");
         settings.directory = Some(directory.clone());
-        settings.auto_save = true;
         store.save(&settings).unwrap();
         assert_eq!(CaptureSettings::open(app.path()).unwrap().1, settings);
         settings.auto_save = false;
@@ -52,6 +60,18 @@ mod tests {
         assert!(!reloaded.auto_save);
         assert_eq!(reloaded.save_directory().unwrap(), directory);
         assert!(!directory.exists());
+    }
+
+    #[test]
+    fn omitted_flag_uses_default_without_changing_directory() {
+        let settings: CaptureSettings =
+            serde_json::from_str(r#"{"directory":"/tmp/선택한 폴더"}"#).unwrap();
+        assert!(settings.auto_save);
+        assert_eq!(
+            settings.save_directory().unwrap(),
+            Path::new("/tmp/선택한 폴더")
+        );
+        assert!(serde_json::from_str::<CaptureSettings>(r#"{"auto_save":"false"}"#).is_err());
     }
 
     #[test]

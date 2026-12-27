@@ -17,7 +17,15 @@ impl CapturePage {
     pub fn open(app: &Path) -> Self {
         let (store, settings, error) = match CaptureSettings::open(app) {
             Ok((store, settings)) => (Some(store), settings, None),
-            Err(error) => (None, CaptureSettings::default(), Some(error)),
+            // A malformed file prevents saving. Show that actual state in the disabled control.
+            Err(error) => (
+                None,
+                CaptureSettings {
+                    auto_save: false,
+                    directory: None,
+                },
+                Some(error),
+            ),
         };
         Self {
             directory: settings.save_directory(),

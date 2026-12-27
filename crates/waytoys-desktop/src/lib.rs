@@ -17,6 +17,30 @@ impl Session {
         )
     }
 
+    /// Call before registering a GUI instance or opening any connections.
+    /// Iced's winit event loop prefers either Wayland variable over DISPLAY,
+    /// even when the selected session is X11. Re-exec only that GUI with a
+    /// clean environment, without mutating process-global state in Rust.
+    pub fn prepare_iced() -> Result<(), String> {
+        use std::os::unix::process::CommandExt;
+
+        let wayland = ["WAYLAND_DISPLAY", "WAYLAND_SOCKET"];
+        if Self::current()? == Self::X11
+            && wayland
+                .iter()
+                .any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty()))
+        {
+            let mut gui =
+                std::process::Command::new(std::env::current_exe().map_err(|e| e.to_string())?);
+            gui.args(std::env::args_os().skip(1));
+            for key in wayland {
+                gui.env_remove(key);
+            }
+            return Err(format!("X11 창을 시작하지 못했습니다: {}", gui.exec()));
+        }
+        Ok(())
+    }
+
     fn detect(kind: Option<&str>, wayland: bool, x11: bool) -> Result<Self, String> {
         match kind {
             Some("x11") if x11 => Ok(Self::X11),
@@ -44,5 +68,35 @@ mod tests {
         assert!(Session::detect(Some("wayland"), false, true).is_err());
         assert_eq!(Session::detect(None, false, true), Ok(Session::X11));
         assert!(Session::detect(None, false, false).is_err());
+    }
+
+    #[test]
+    fn iced_reexec_only_clears_wayland_variables_on_x11() {
+        const CHILD: &str = "WAYTOYS_TEST_ICED_SESSION";
+        if let Ok(kind) = std::env::var(CHILD) {
+            Session::prepare_iced().unwrap();
+            assert_eq!(std::env::var("DISPLAY").unwrap(), ":123");
+            assert_eq!(std::env::var("XDG_SESSION_TYPE").unwrap(), kind);
+            for key in ["WAYLAND_DISPLAY", "WAYLAND_SOCKET"] {
+                assert_eq!(std::env::var_os(key).is_some(), kind == "wayland");
+            }
+            return;
+        }
+        for kind in ["x11", "wayland"] {
+            let child = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "tests::iced_reexec_only_clears_wayland_variables_on_x11",
+                ])
+                .env(CHILD, kind)
+                .env("XDG_SESSION_TYPE", kind)
+                .env("DISPLAY", ":123")
+                .env("WAYLAND_DISPLAY", "waytoys-test")
+                .env("WAYLAND_SOCKET", "99")
+                .output()
+                .unwrap();
+            assert!(child.status.success(), "{child:?}");
+            assert!(String::from_utf8_lossy(&child.stdout).contains("1 passed"));
+        }
     }
 }

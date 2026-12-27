@@ -45,6 +45,7 @@ fn run() -> Result<()> {
         println!("{value}");
         return Ok(());
     }
+    waytoys_desktop::Session::prepare_iced()?;
     if client::call("Status", "").is_err() {
         client::ensure_running(&Paths::resolve(None, None)?)?;
     }

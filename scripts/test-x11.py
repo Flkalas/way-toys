@@ -44,6 +44,7 @@ def main():
     parser.add_argument('--binaries', type=Path, default=ROOT/'target/debug', help='Directory of workspace binaries')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--split-monitors', action='store_true', help='Also exercise two synthetic XRandR monitors')
+    parser.add_argument('--stale-wayland', action='store_true', help='Inherit a stale Wayland socket name in X11 apps')
     args = parser.parse_args()
     binaries = args.binaries.resolve()
     out = args.output.resolve()
@@ -61,6 +62,7 @@ def main():
         work = Path(temporary)
         env = os.environ.copy()
         env.pop('WAYLAND_DISPLAY', None)
+        env.pop('WAYLAND_SOCKET', None)
         env.update(XDG_SESSION_TYPE='x11', QT_QPA_PLATFORM='xcb', XDG_CURRENT_DESKTOP='KDE',
                    XDG_CONFIG_HOME=str(work/'config'), XDG_DATA_HOME=str(work/'data'),
                    XDG_STATE_HOME=str(work/'state'), XDG_CACHE_HOME=str(work/'cache'),
@@ -129,6 +131,9 @@ def main():
             start('lock-fixture', '/usr/bin/python3', ROOT/'scripts/x11-session-fixture.py')
             start('kwin', 'kwin_x11', '--replace')
             wait_for(lambda: dbus('org.kde.KWin', '/KWin', 'org.kde.KWin.supportInformation'))
+            if args.stale_wayland:
+                env['WAYLAND_DISPLAY'] = 'waytoys-missing-display'
+                results['stale_wayland'] = True
             runtime_process = start('runtime', binaries/'waytoys', '--background', '--app-config-dir', work/'app', '--config-dir', work/'zones')
             wait_for(lambda: runtime())
             result = runtime('SetZonesEnabled', 'true')
@@ -365,10 +370,16 @@ def main():
             assert len(history()['entries']) == before
             results['sensitive_excluded'] = True
 
-            start('settings', binaries/'waytoys-settings', '--app-config-dir', work/'app', '--config-dir', work/'zones')
-            wait_for(lambda: window('Waytoys'))
+            settings = start('settings', binaries/'waytoys-settings', '--app-config-dir', work/'app', '--config-dir', work/'zones')
+            def settings_visible():
+                if settings.poll() is not None:
+                    raise AssertionError((out/'settings.log').read_text())
+                return window('Waytoys')
+            wait_for(settings_visible)
+            results['x11_settings'] = True
             screenshot('settings')
             dbus('org.waytoys.Settings1', '/Settings', 'org.waytoys.Settings1.Close', '')
+            assert settings.wait(timeout=5) == 0
             geometry([100,100,500,320])
             time.sleep(.4)
             screenshot('capture-before')

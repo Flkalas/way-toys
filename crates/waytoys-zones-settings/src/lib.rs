@@ -568,6 +568,7 @@ fn run(zones_page: bool) -> Result<(), Box<dyn std::error::Error>> {
             _ => return Err(format!("unknown argument: {}", arg.to_string_lossy()).into()),
         }
     }
+    waytoys_desktop::Session::prepare_iced()?;
     let paths = Paths::resolve_with_paste(app_directory, directory, paste_directory)?;
     if let Ok(status) = client::call("Status", "")
         && status.paths == paths

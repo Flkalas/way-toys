@@ -1,0 +1,10 @@
+   Compiling waytoys-zones-settings v0.1.0 (/home/mark/Sources/way-toys-x11/crates/waytoys-zones-settings)
+   Compiling pastey v0.2.3
+   Compiling ksni v0.3.7
+   Compiling tempfile v3.27.0
+   Compiling waytoys-overlay v0.1.0 (/home/mark/Sources/way-toys-x11/crates/waytoys-overlay)
+   Compiling waytoys-runtime v0.1.0 (/home/mark/Sources/way-toys-x11/crates/waytoys-runtime)
+   Compiling waytoys-capture v0.1.0 (/home/mark/Sources/way-toys-x11/crates/waytoys-capture)
+   Compiling rusqlite v0.37.0
+   Compiling waytoys-paste v0.1.0 (/home/mark/Sources/way-toys-x11/crates/waytoys-paste)
+    Finished `release` profile [optimized] target(s) in 4m 49s

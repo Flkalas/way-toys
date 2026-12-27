@@ -229,30 +229,77 @@ def main():
             assert cancel.wait(timeout=5) == 0
             assert png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
             results['capture_cancel_preserves_clipboard'] = True
-            # Exercise the X11 Iced picker and the standard UTF8_STRING copy
-            # target with a real Qt consumer, including Korean and line breaks.
+            # Only the first, direct image test above sends Ctrl+V. From here
+            # on, the picker must deliver each selected item exactly once.
+            def pastes():
+                return [json.loads(line) for line in (out/'pasted.jsonl').read_text().splitlines()]
+            consumer = window('WaytoysPasteProbe')
+            def open_picker(target=consumer):
+                run('xdotool', 'windowactivate', '--sync', target)
+                runtime('ShowPaste', '')
+                picker = wait_for(lambda: window('Waytoys Clipboard'))
+                wait_for(lambda: run('xdotool', 'getactivewindow').stdout.decode().strip() == picker)
+                time.sleep(.3)
+                return picker
+            def picker_closed():
+                return dbus('org.freedesktop.DBus', '/org/freedesktop/DBus',
+                            'org.freedesktop.DBus.NameHasOwner', 'org.waytoys.PastePicker1') == 'false'
             text_id = results['text_history']['entries'][0]['id']
             dbus('org.waytoys.Paste1', '/Paste', 'org.waytoys.Paste1.Pin', str(text_id), 'true')
-            runtime('ShowPaste', '')
-            wait_for(lambda: window('Waytoys Clipboard'))
-            time.sleep(.3)
+            open_picker()
             screenshot('picker')
-            run('xdotool', 'windowactivate', '--sync', window('Waytoys Clipboard'))
             run('xdotool', 'type', '--clearmodifiers', 'Waytoys clipboard')
             time.sleep(.3)
-            keys('Waytoys Clipboard', 'Return')
-            def picker_closed():
-                try:
-                    window('Waytoys Clipboard')
-                    return False
-                except subprocess.CalledProcessError:
-                    return True
+            run('xdotool', 'key', 'Return')
             wait_for(picker_closed)
-            keys('WaytoysPasteProbe', 'ctrl+v')
-            text_paste = json.loads((out/'pasted.jsonl').read_text().splitlines()[-1])
             expected_text = 'Waytoys clipboard 한글 확인\n두 번째 줄 · 27'.encode()
+            assert run('xclip', '-selection', 'clipboard', '-out', '-target', 'UTF8_STRING').stdout == expected_text
+            wait_for(lambda: len(pastes()) >= 2, timeout=2)
+            text_paste = pastes()[-1]
             assert text_paste == {'kind':'text', 'bytes':len(expected_text), 'sha256':hashlib.sha256(expected_text).hexdigest()}, text_paste
             results['picker_text_paste'] = text_paste
+            picker = open_picker()
+            # The pinned text is first, followed by the most recent image.
+            run('xdotool', 'mousemove', '--window', picker, '140', '247', 'click', '1')
+            wait_for(picker_closed)
+            wait_for(lambda: len(pastes()) >= 3, timeout=2)
+            assert pastes() == [pasted, text_paste, pasted], pastes()
+            results['picker_image_paste'] = pastes()[-1]
+
+            # Held modifiers must leave the new selection available for manual
+            # paste, without typing a different shortcut or releasing the key.
+            picker = open_picker()
+            run('xdotool', 'keydown', 'Shift_L', 'mousemove', '--window', picker, '140', '170', 'click', '1')
+            wait_for(picker_closed)
+            run('xdotool', 'keyup', 'Shift_L')
+            assert run('xclip', '-selection', 'clipboard', '-out', '-target', 'UTF8_STRING').stdout == expected_text
+            open_picker()
+            run('xdotool', 'key', 'Escape')
+            wait_for(picker_closed)
+            assert len(pastes()) == 3, pastes()
+            results['modifier_and_escape_skip_paste'] = True
+
+            # Exercise an actual QTextEdit, then close its top-level while the
+            # picker is open. The other Qt window must never receive that paste.
+            inserted = out/'inserted.jsonl'
+            editor = start('text-editor', ROOT/'target/paste-probe', inserted, '--insert-text')
+            editor_id = wait_for(lambda: run('xdotool', 'search', '--all', '--onlyvisible', '--pid', str(editor.pid),
+                                             '--name', '^WaytoysPasteProbe$').stdout.decode().strip())
+            open_picker(editor_id)
+            run('xdotool', 'key', 'Return')
+            wait_for(picker_closed)
+            wait_for(inserted.exists)
+            assert [json.loads(line) for line in inserted.read_text().splitlines()] == [text_paste]
+            results['qt_text_insertion'] = True
+            open_picker(editor_id)
+            editor.terminate()
+            editor.wait(timeout=5)
+            run('xdotool', 'key', 'Down', 'Return')
+            wait_for(picker_closed)
+            assert len(pastes()) == 3, pastes()
+            assert png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
+            assert '자동 붙여넣기 실패' not in (out/'runtime.log').read_text()
+            results['closed_target_skips_paste'] = True
             image_id = next(e['id'] for e in history()['entries'] if (e['width'],e['height']) == (300,200))
             dbus('org.waytoys.Paste1', '/Paste', 'org.waytoys.Paste1.Copy', str(image_id))
             assert png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout

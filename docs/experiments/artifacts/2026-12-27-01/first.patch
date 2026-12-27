@@ -1,0 +1,114 @@
+--- a/scripts/test-x11.py
++++ b/scripts/test-x11.py
+@@ -233,9 +233,8 @@
+             # on, the picker must deliver each selected item exactly once.
+             def pastes():
+                 return [json.loads(line) for line in (out/'pasted.jsonl').read_text().splitlines()]
+-            consumer = window('WaytoysPasteProbe')
+-            def open_picker(target=consumer):
+-                run('xdotool', 'windowactivate', '--sync', target)
++            def open_picker():
++                run('xdotool', 'windowactivate', '--sync', window('WaytoysPasteProbe'))
+                 runtime('ShowPaste', '')
+                 picker = wait_for(lambda: window('Waytoys Clipboard'))
+                 wait_for(lambda: run('xdotool', 'getactivewindow').stdout.decode().strip() == picker)
+@@ -278,28 +277,6 @@
+             wait_for(picker_closed)
+             assert len(pastes()) == 3, pastes()
+             results['modifier_and_escape_skip_paste'] = True
+-
+-            # Exercise an actual QTextEdit, then close its top-level while the
+-            # picker is open. The other Qt window must never receive that paste.
+-            inserted = out/'inserted.jsonl'
+-            editor = start('text-editor', ROOT/'target/paste-probe', inserted, '--insert-text')
+-            editor_id = wait_for(lambda: run('xdotool', 'search', '--all', '--onlyvisible', '--pid', str(editor.pid),
+-                                             '--name', '^WaytoysPasteProbe$').stdout.decode().strip())
+-            open_picker(editor_id)
+-            run('xdotool', 'key', 'Return')
+-            wait_for(picker_closed)
+-            wait_for(inserted.exists)
+-            assert [json.loads(line) for line in inserted.read_text().splitlines()] == [text_paste]
+-            results['qt_text_insertion'] = True
+-            open_picker(editor_id)
+-            editor.terminate()
+-            editor.wait(timeout=5)
+-            run('xdotool', 'key', 'Down', 'Return')
+-            wait_for(picker_closed)
+-            assert len(pastes()) == 3, pastes()
+-            assert png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
+-            assert '자동 붙여넣기 실패' not in (out/'runtime.log').read_text()
+-            results['closed_target_skips_paste'] = True
+             image_id = next(e['id'] for e in history()['entries'] if (e['width'],e['height']) == (300,200))
+             dbus('org.waytoys.Paste1', '/Paste', 'org.waytoys.Paste1.Copy', str(image_id))
+             assert png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
+--- a/crates/waytoys-paste/src/paste_target/x11.rs
++++ b/crates/waytoys-paste/src/paste_target/x11.rs
+@@ -22,9 +22,6 @@
+ use waytoys_paste::Result;
+ use zbus::blocking::Proxy;
+
+-const CONTROL_L: u32 = 0xffe3;
+-const CONTROL_R: u32 = 0xffe4;
+-
+ pub struct Target {
+     display: Arc<Display>,
+     active_atom: Atom,
+@@ -49,25 +46,19 @@
+         )
+ }
+
+-fn is_picker(class: &WmClass) -> bool {
+-    [class.class(), class.instance()]
+-        .into_iter()
+-        .any(|name| name == super::PICKER_APP_ID.as_bytes() || name == b"waytoys-paste")
+-}
+-
+ fn keycodes(first: u8, stride: u8, keysyms: &[u32]) -> Option<(u8, u8)> {
+     // Use the server's mapping, not evdev keycodes or a fixed X11 offset.
+-    if stride == 0 {
+-        return None;
+-    }
+     let code = |symbol| {
+         let index = keysyms
+             .chunks(usize::from(stride))
+             .position(|row| row[0] == symbol)?;
+         first.checked_add(u8::try_from(index).ok()?)
+     };
++    if stride == 0 {
++        return None;
++    }
+     Some((
+-        code(CONTROL_L).or_else(|| code(CONTROL_R))?,
++        code(0xffe3).or_else(|| code(0xffe4))?,
+         code(u32::from(b'v'))?,
+     ))
+ }
+@@ -113,9 +104,6 @@
+                 &ChangeWindowAttributesAux::new().event_mask(EventMask::STRUCTURE_NOTIFY),
+             )?
+             .check()?;
+-            if client == focus {
+-                break;
+-            }
+         }
+         Ok(Some(Self {
+             display,
+@@ -133,13 +121,13 @@
+             if window == self.client && conn.get_input_focus()?.reply()?.focus == self.focus {
+                 return self.send_paste(saver);
+             }
+-            // KWin may still advertise the picker XID after its destruction.
+-            // A missing class never authorizes input. Wait for the original
+-            // client, and stop immediately if a different app is activated.
+             if window != 0
+                 && window != self.client
+-                && let Some(class) = WmClass::get(conn, window)?.reply_unchecked()?
+-                && !is_picker(&class)
++                && WmClass::get(conn, window)?.reply()?.is_none_or(|class| {
++                    ![class.class(), class.instance()].iter().any(|&name| {
++                        name == super::PICKER_APP_ID.as_bytes() || name == b"waytoys-paste"
++                    })
++                })
+             {
+                 return Ok(());
+             }

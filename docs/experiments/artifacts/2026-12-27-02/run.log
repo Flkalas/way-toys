@@ -1,0 +1,3 @@
+   Compiling waytoys-paste v0.1.0 (/home/mark/Sources/way-toys-x11/crates/waytoys-paste)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.04s
+X11 integration passed

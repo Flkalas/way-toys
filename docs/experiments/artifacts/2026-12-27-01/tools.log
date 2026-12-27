@@ -1,0 +1,31 @@
+2026-12-27T16:31:15+09:00
+61b7edb6dc3c073b3f0054ec01736bbf8263be5d
+13.8
+Linux 6.12.121+deb13-amd64 x86_64 GNU/Linux
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo 1.99.1 (5f94df478 2026-08-27)
+Python 3.13.5
+dbus-daemon	1.16.6-0+deb13u1
+fontconfig	2.15.0-2.3
+fonts-noto-cjk	1:20240730+repack1-1
+g++	4:14.2.0-1
+kglobalacceld	6.3.6-1
+kwin-wayland	4:6.3.6-1+deb13u1
+kwin-x11	4:6.3.6-1+deb13u1
+libxkbcommon0:amd64	1.7.0-2
+python3-dbus	1.4.0-1
+python3-gi	3.50.0-4+b1
+python3-pil:amd64	11.1.0-5+deb13u4
+python3-xlib	0.33-3
+qt6-base-dev:amd64	6.8.2+dfsg-9+deb13u2
+systemd	257.13-1~deb13u1
+wl-clipboard	2.2.1-2
+x11-utils	7.7+7
+x11-xserver-utils	7.7+11
+xauth	1:1.1.2-1.1
+xclip	0.13-4
+xdotool	1:3.20160805.1-5.1
+2:21.1.16-1.3+deb13u4
+16667b1eaafbe0b09527c2152e45f81b4b8e977012281062fc2fb2427afa66ce  ../way-toys/.artifacts/x11-tools/usr/bin/Xvfb
+d383e0013a0db172903bde637f909b8c9e193c19bf7b862d88955df39bd3b105  target/paste-probe
+e2742c1f498a01a331b71ad624b17f507fae32266797e965b4efb864339a2f15  target/capture-probe

@@ -19,7 +19,7 @@ fn run() -> Result<()> {
             Some("--status") => status = true,
             Some("--help" | "-h") => {
                 println!(
-                    "waytoys-paste [--status] | --daemon --data-dir PATH\nMeta+V: 텍스트·이미지 기록. KDE Wayland에서는 항목을 선택하면 원래 창에 붙여넣습니다."
+                    "waytoys-paste [--status] | --daemon --data-dir PATH\nMeta+V: 텍스트·이미지 기록. KDE Wayland와 X11에서 항목을 선택하면 원래 창에 붙여넣습니다."
                 );
                 return Ok(());
             }

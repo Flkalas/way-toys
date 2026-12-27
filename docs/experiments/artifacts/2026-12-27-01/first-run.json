@@ -1,0 +1,21 @@
+{
+  "cwd": "/home/mark/Sources/way-toys-x11",
+  "head": "61b7edb6dc3c073b3f0054ec01736bbf8263be5d",
+  "time": "2026-12-27T16:27:39+0900",
+  "command": [
+    "scripts/test-x11.py",
+    "--xvfb",
+    "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
+    "--split-monitors",
+    "--output",
+    ".artifacts/paste-first/integration"
+  ],
+  "hashes": {
+    "crates/waytoys-desktop/Cargo.toml": "c2b263f843d4cf4e84e7837139739ca51e37f188a3e197d25a412cac8d2817ee",
+    "crates/waytoys-paste/src/main.rs": "7f07325050d19b9418c64be5f28a1e5109562e0c393b68c40d1bc9bbf4a798aa",
+    "crates/waytoys-paste/src/paste_target.rs": "fdc52b56a495a8a1ea450b36347624dd1dbaa64bb61af20bb678a1543d9c312b",
+    "crates/waytoys-paste/src/paste_target/wayland.rs": "79b2ef54361cce75fae1afe6d382a9bdeb71a4665f5350e5768567ba638b8fc7",
+    "crates/waytoys-paste/src/paste_target/x11.rs": "254ea5f83eb96f0790d1b12d0c1e1feffd136fa6f219de7dba3a04989f8ec9af",
+    "scripts/test-x11.py": "d5ec49a2a17e89180c23f74856ccc93a1a18ed2a0037a062387387de6199a624"
+  }
+}

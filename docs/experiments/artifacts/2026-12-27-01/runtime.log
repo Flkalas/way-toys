@@ -1,0 +1,1 @@
+자동 붙여넣기 실패: X11 error X11Error { error_kind: Window, error_code: 3, sequence: 17, bad_value: 16777218, minor_opcode: 0, major_opcode: 20, extension_name: None, request_name: Some("GetProperty") }

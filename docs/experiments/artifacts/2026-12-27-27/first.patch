@@ -1,0 +1,24 @@
+--- a/docs/experiments/artifacts/2026-12-27-27/wayland.py
++++ b/docs/experiments/artifacts/2026-12-27-27/wayland.py
+@@ -10,19 +10,14 @@
+
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument('probe', choices=('text', 'images', 'images-direct', 'images-no-ime'))
++    parser.add_argument('probe', choices=('text', 'images'))
+     parser.add_argument('--binaries', type=Path, required=True)
+     parser.add_argument('--xvfb', type=Path, required=True)
+     args = parser.parse_args()
+     if args.probe == 'text':
+         probe, flags = '2026-12-09-02/reproduce.py', ['--click-paste']
+     else:
+-        probe = '2026-12-14-01/clipboard.py'
+-        flags = []
+-        if args.probe != 'images-no-ime':
+-            flags.append('--fcitx')
+-        if args.probe != 'images-direct':
+-            flags.append('--shortcut')
++        probe, flags = '2026-12-14-01/clipboard.py', ['--fcitx', '--shortcut']
+     with tempfile.TemporaryDirectory(prefix='waytoys-wayland-home-') as tmp:
+         home = Path(tmp)
+         bus = home/'dbus-daemon'

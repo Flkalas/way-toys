@@ -1,0 +1,13 @@
+.artifacts/wayland-27/images.log
+2026-12-27T17:38:04+09:00
+Private KWin session: fcitx=True
+Direct Ctrl+V accepted PNG 96x64 (18479 bytes), pixels matched.
+TimeoutError: automatic PNG paste did not reach the Qt window
+exit=1
+.artifacts/wayland-27/text.log
+2026-12-27T17:37:51+09:00
+Meta+V maps the picker and a second press closes it; the original window stays open.
+Picker selection replaced the newer clipboard with the older entry.
+Click inserted text in the original Wayland window: {"bytes": 52, "kind": "text", "sha256": "2f6aeeb1c5eadfc5cbefc37f33c6d97b581ae4c07b5af3231c49a0c1220dadcf"}
+Enter appended the second item in the original Wayland window: {"bytes": 83, "kind": "text", "sha256": "3f1c468b2bc74ce4897772948fa17ea6ca0fdd553bdb08d0f396c17dffa39a92"}
+exit=0

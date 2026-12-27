@@ -1,0 +1,15 @@
+2026-12-27T17:38:28+09:00
+e84cdfabfbadc5e9b0e1bf63fd6dd203f9971970
+XDG_SESSION_TYPE=x11
+true
+Monitors: 1
+ 0: +*rdp0 2560/677x1440/381+0+0  rdp0
+    Composite  (opcode: 142)
+    RANDR  (opcode: 140, base event: 89, base error: 147)
+    RENDER  (opcode: 139, base error: 142)
+    SHAPE  (opcode: 129, base event: 64)
+    XFIXES  (opcode: 138, base event: 87, base error: 140)
+    XInputExtension  (opcode: 131, base event: 66, base error: 129)
+    XKEYBOARD  (opcode: 135, base event: 85, base error: 137)
+    XTEST  (opcode: 132)
+[{"name":"rdp0","logical_size":[2560,1440],"logical_position":[0,0],"integer_scale":1}]

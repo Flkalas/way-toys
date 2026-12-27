@@ -1,0 +1,29 @@
+.artifacts/wayland-30/images-baseline.log
+2026-12-27T17:44:19+09:00
+Private KWin session: fcitx=True
+Direct Ctrl+V accepted PNG 96x64 (18479 bytes), pixels matched.
+TimeoutError: automatic PNG paste did not reach the Qt window
+exit=1
+.artifacts/wayland-30/images-direct-baseline.log
+2026-12-27T17:43:49+09:00
+Private KWin session: fcitx=True
+Direct Ctrl+V accepted PNG 96x64 (18479 bytes), pixels matched.
+Picker click pasted PNG 96x64, pixels matched.
+Direct Ctrl+V accepted PNG 1536x1024 (878310 bytes), pixels matched.
+Picker click pasted PNG 1536x1024, pixels matched.
+exit=0
+.artifacts/wayland-30/images-direct-x11.log
+2026-12-27T17:44:00+09:00
+Private KWin session: fcitx=True
+Direct Ctrl+V accepted PNG 96x64 (18479 bytes), pixels matched.
+Picker click pasted PNG 96x64, pixels matched.
+TimeoutError: Ctrl+V did not reach Qt
+exit=1
+.artifacts/wayland-30/images-x11.log
+2026-12-27T17:44:39+09:00
+Private KWin session: fcitx=True
+Direct Ctrl+V accepted PNG 96x64 (18479 bytes), pixels matched.
+Picker click pasted PNG 96x64, pixels matched.
+Direct Ctrl+V accepted PNG 1536x1024 (878310 bytes), pixels matched.
+TimeoutError: automatic PNG paste did not reach the Qt window
+exit=1

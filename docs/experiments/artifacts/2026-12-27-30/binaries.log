@@ -1,0 +1,4 @@
+f56143a33e4e6a8e31469fdf074941a37bb7f6bac37ec6f14a0b6a2aa79d80cd  .artifacts/wayland-base/target/release/waytoys
+524ec0015817375acd6fedf9a94edd6a141310aafb01d9819ef84d30a23bfadc  .artifacts/wayland-base/target/release/waytoys-paste
+e32c8cb28c1e6ec6805d2b6299945b3b8ac4a6ca8f14282d8b9ea91d8d40007f  target/release/waytoys
+58dc3476d30de7909d46790711eb3743563c66b48f3578087af4e05a97f54103  target/release/waytoys-paste

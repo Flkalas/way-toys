@@ -1,0 +1,8 @@
+kdialog	4:25.04.0-1
+Enabled in Iced, default save folder has not been created
+KDialog Escape passed
+KDialog Return passed
+Reopened, toggled without losing path, reset to XDG default
+Matched 2026-12-27_17-51-56.png 624 bytes 7f0d75f05094907aab73154e7de8cebe6c577b0ef3a5011e1527916d2f36c1e8
+Settings button closed window, PNG matched the clipboard under the custom runtime config
+Malformed settings remained untouched. PASS

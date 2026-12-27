@@ -1,0 +1,15 @@
+Get:1 http://deb.debian.org/debian trixie/main amd64 libobrender32v5 amd64 3.6.1-12+b2 [66.4 kB]
+Get:2 http://deb.debian.org/debian trixie/main amd64 libobt2v5 amd64 3.6.1-12+b2 [55.4 kB]
+Get:3 http://deb.debian.org/debian trixie/main amd64 openbox amd64 3.6.1-12+b2 [302 kB]
+Fetched 424 kB in 0s (5996 kB/s)
+f84c607b744f672429f310a95e3c85bad58a6002781283af62ea2a74e36c70b1  libobrender32v5_3.6.1-12+b2_amd64.deb
+f590a93c50bf7587ba8e6d9999df430566d04dc7447b2135bc7f2eb5ffc34c5a  libobt2v5_3.6.1-12+b2_amd64.deb
+2250f7758694066d67b622b9612e942a9c0a06edb92c72bb948928320f891853  openbox_3.6.1-12+b2_amd64.deb
+Openbox 3.6.1
+Copyright (c) 2004   Mikael Magnusson
+Copyright (c) 2002   Dana Jansens
+
+This program comes with ABSOLUTELY NO WARRANTY.
+This is free software, and you are welcome to redistribute it
+under certain conditions. See the file COPYING for details.
+

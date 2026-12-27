@@ -520,6 +520,89 @@ def main():
                     assert im.size == (200,150)
                     assert im.convert('RGB').tobytes() == original.crop((600,150,800,300)).convert('RGB').tobytes()
                 results['cross_monitor_capture'] = True
+
+                # Exercise the standalone overlay independently of Zones.
+                # A real X11 client below it must keep focus and receive clicks.
+                with patch.dict(os.environ, env), closing(display.Display(env['DISPLAY'])) as server:
+                    root = server.screen().root
+                    witness = root.create_window(290, 300, 80, 80, 0, X.CopyFromParent,
+                                                 override_redirect=True, event_mask=X.ButtonPressMask)
+                    witness.map()
+                    server.sync()
+                    focus_steps = results['overlay_focus'] = {}
+                    def focus_at(step):
+                        current = server.get_input_focus().focus
+                        focus_steps[step] = getattr(current, 'id', current)
+                        return current
+                    focus = focus_at('before_display')
+                    def overlay_ready(name, mode):
+                        process = start(name, binaries/'waytoys-overlay', mode)
+                        log = out/(name+'.log')
+                        def configured():
+                            if process.poll() is not None:
+                                raise AssertionError(log.read_text())
+                            return all(f'surface configured output={i} logical=640x720 scale=1 buffer=640x720'
+                                       in log.read_text() for i in (0, 1))
+                        wait_for(configured)
+                        return process
+
+                    showing = overlay_ready('overlay-display', '--display')
+                    def borders_visible():
+                        screenshot('overlay-display')
+                        with Image.open(out/'overlay-display.png') as image:
+                            return (image.getpixel((0, 280)) == (214, 140, 255)
+                                    and image.getpixel((640, 280)) == (112, 224, 176))
+                    wait_for(borders_visible, timeout=4)
+                    assert focus_at('display') == focus
+                    run('xdotool', 'mousemove', '315', '320', 'click', '1')
+                    wait_for(server.pending_events)
+                    click = server.next_event()
+                    assert click.type == X.ButtonPress and click.window == witness
+                    showing.terminate()
+                    showing.wait(timeout=4)
+                    results['overlay_passthrough'] = True
+
+                    focus = focus_at('after_click')
+                    selecting = overlay_ready('overlay-select', '--select')
+                    assert focus_at('select') == focus
+                    run('xdotool', 'mousemove', '1000', '420', 'mousedown', '1', 'mousemove', '740', '90')
+                    def selection_visible():
+                        screenshot('overlay-selection')
+                        with Image.open(out/'overlay-selection.png') as image:
+                            return image.getpixel((810, 90)) == (238, 238, 238)
+                    wait_for(selection_visible, timeout=4)
+                    run('xdotool', 'mouseup', '1')
+                    assert selecting.wait(timeout=5) == 0
+                    log = (out/'overlay-select.log').read_text()
+                    expected = 'selection output=1 x=100 y=90 width=260 height=330'
+                    assert expected in log and 'overlay closed' in log, log
+                    results['overlay_selection'] = expected
+                    assert focus_at('after_select') == focus
+                    cancelling = overlay_ready('overlay-escape', '--select')
+                    run('xdotool', 'key', 'Escape')
+                    assert cancelling.wait(timeout=5) == 0
+                    log = (out/'overlay-escape.log').read_text()
+                    assert 'selection cancelled' in log and 'selection output=' not in log
+                    assert focus_at('after_escape') == focus
+                    results['overlay_escape'] = True
+
+                    resizing = overlay_ready('overlay-resize', '--display')
+                    interrupted = overlay_ready('overlay-interrupted', '--select')
+                    run('xdotool', 'mousemove', '1000', '420', 'mousedown', '1', 'mousemove', '740', '90')
+                    wait_for(selection_visible, timeout=4)
+                    run('xrandr', '--delmonitor', 'X11-right')
+                    run('xrandr', '--delmonitor', 'X11-left')
+                    assert interrupted.wait(timeout=5) == 0
+                    run('xdotool', 'mouseup', '1')
+                    log = (out/'overlay-interrupted.log').read_text()
+                    assert 'selection cancelled: outputs changed' in log and 'selection output=' not in log
+                    results['overlay_topology_cancel'] = True
+                    wait_for(lambda: 'logical=1280x720 scale=1 buffer=1280x720'
+                             in (out/'overlay-resize.log').read_text())
+                    assert focus_at('after_resize') == focus
+                    resizing.terminate()
+                    resizing.wait(timeout=4)
+                    results['overlay_resize'] = True
             wait_for(lambda: runtime()['ready'])
             results['final_runtime'] = runtime()
             results['passed'] = True

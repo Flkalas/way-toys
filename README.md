@@ -25,7 +25,7 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
-Cargo 워크스페이스의 `waytoys-zones`는 독립 라이브러리와 CLI이며 `waytoys-core`나 `waytoys-overlay`에 의존하지 않습니다. `waytoys-overlay`는 별도의 Wayland 기술 검증 실행 파일입니다. `waytoys-core`는 일반 설정·저장·실행기 통신을, `waytoys-runtime`은 트레이·KWin 연결·표시 오버레이를 담당합니다. `Cargo.lock`은 저장소에서 관리하고 빌드 산출물 `target/`은 제외합니다.
+Cargo 워크스페이스의 `waytoys-zones`는 독립 라이브러리와 CLI이며 `waytoys-core`나 `waytoys-overlay`에 의존하지 않습니다. `waytoys-overlay`는 Wayland와 X11에서 사용하는 별도 오버레이 검증 실행 파일입니다. `waytoys-core`는 일반 설정·저장·실행기 통신을, `waytoys-runtime`은 트레이·KWin 연결·표시 오버레이를 담당합니다. `Cargo.lock`은 저장소에서 관리하고 빌드 산출물 `target/`은 제외합니다.
 
 Zones만 빌드하고 실행할 수 있습니다. 실행 파일 자체는 다른 Waytoys 기능이나 데스크톱 세션을 요구하지 않습니다.
 
@@ -47,7 +47,7 @@ cargo run -p waytoys-zones --locked -- preview crates/waytoys-zones/examples/cus
 
 `sh scripts/install-paste.sh --shortcut`을 실행하고 설정의 ‘클립보드 → 기록 수집’을 켭니다. KDE Wayland와 X11에서 **Meta+V → 항목 선택**으로 원래 앱에 붙여넣습니다. 자동 붙여넣기를 사용할 수 있는 창이 없으면 선택한 내용을 복사합니다. 고정한 항목은 재시작과 최근 기록 정리 후에도 남으며 캡처한 PNG도 기록에 들어갑니다. [클립보드 기록 설치·사용법](docs/paste.ko.md)
 
-오버레이 프로토타입의 실행 방법과 검증 결과는 [Wayland 오버레이 기술 검증](docs/overlay-poc.ko.md)을 참고하세요.
+오버레이 프로토타입의 실행 방법과 검증 결과는 [오버레이 기술 검증](docs/overlay-poc.ko.md)을 참고하세요.
 
 VM에서 실행한 화면을 Windows로 가져와 탭으로 확인하려면 [VM 화면 캡처 도구](docs/vm-capture.ko.md)를 사용하세요.
 

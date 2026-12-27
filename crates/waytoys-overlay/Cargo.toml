@@ -6,5 +6,6 @@ rust-version.workspace = true
 publish = false
 
 [dependencies]
+waytoys-desktop = { path = "../waytoys-desktop" }
 smithay-client-toolkit = "0.20"
 wayland-client = "0.31"

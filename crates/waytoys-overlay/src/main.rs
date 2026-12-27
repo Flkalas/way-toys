@@ -1,4 +1,5 @@
-//! Minimal per-output Wayland overlay experiment.
+//! Minimal per-output Wayland and X11 overlay experiment.
+mod x11;
 use smithay_client_toolkit::{
     compositor::{CompositorHandler, CompositorState},
     delegate_compositor, delegate_keyboard, delegate_layer, delegate_output, delegate_pointer,
@@ -60,7 +61,13 @@ fn buffer_dimensions(size: (u32, u32), scale: i32) -> Option<(i32, i32, i32)> {
     ))
 }
 
-fn paint_overlay(canvas: &mut [u8], size: (u32, u32), scale: u32, index: usize) {
+fn paint_overlay(
+    canvas: &mut [u8],
+    size: (u32, u32),
+    scale: u32,
+    index: usize,
+    selection: Option<Rect>,
+) {
     // A reused SHM slot may be larger than the current image.
     let (width, height) = (size.0 as usize, size.1 as usize);
     let colors = [0x70301040u32, 0x70104030u32, 0x70403010u32];
@@ -81,6 +88,35 @@ fn paint_overlay(canvas: &mut [u8], size: (u32, u32), scale: u32, index: usize) 
             x < border || y < border || width - 1 - x < border || height - 1 - y < border;
         px.copy_from_slice(if on_border { &border_color } else { &color });
     }
+    let (pw, ph) = size;
+    if let Some(r) = selection {
+        let x0 = (r.x * f64::from(scale)).max(0.0).min(f64::from(pw)) as u32;
+        let y0 = (r.y * f64::from(scale)).max(0.0).min(f64::from(ph)) as u32;
+        let x1 = ((r.x + r.width) * f64::from(scale))
+            .max(0.0)
+            .min(f64::from(pw)) as u32;
+        let y1 = ((r.y + r.height) * f64::from(scale))
+            .max(0.0)
+            .min(f64::from(ph)) as u32;
+        for y in y0..y1 {
+            for x in x0..x1 {
+                let edge = x - x0 < 2 * scale
+                    || y - y0 < 2 * scale
+                    || x1 - x <= 2 * scale
+                    || y1 - y <= 2 * scale;
+                let pixel: u32 = if edge { 0xffeeeeee } else { 0x50303030 };
+                let offset = ((y as usize * pw as usize) + x as usize) * 4;
+                canvas[offset..offset + 4].copy_from_slice(&pixel.to_ne_bytes());
+            }
+        }
+    }
+}
+
+fn report_selection(index: usize, r: Rect) {
+    println!(
+        "selection output={} x={} y={} width={} height={}",
+        index, r.x, r.y, r.width, r.height
+    );
 }
 
 struct Overlay {
@@ -129,6 +165,9 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
         _ => return Err("usage: waytoys-overlay [--display | --select]".into()),
     };
+    if waytoys_desktop::Session::current()? == waytoys_desktop::Session::X11 {
+        return x11::run(mode);
+    }
     let conn =
         Connection::connect_to_env().map_err(|e| format!("Wayland connection unavailable: {e}"))?;
     let (globals, mut queue) = registry_queue_init(&conn)?;
@@ -251,28 +290,7 @@ impl App {
             }
         };
         // ARGB premultiplied alpha; byte order follows native endianness.
-        paint_overlay(canvas, (pw, ph), scale, s.index);
-        if let Some(r) = selection {
-            let x0 = (r.x * f64::from(scale)).max(0.0).min(f64::from(pw)) as u32;
-            let y0 = (r.y * f64::from(scale)).max(0.0).min(f64::from(ph)) as u32;
-            let x1 = ((r.x + r.width) * f64::from(scale))
-                .max(0.0)
-                .min(f64::from(pw)) as u32;
-            let y1 = ((r.y + r.height) * f64::from(scale))
-                .max(0.0)
-                .min(f64::from(ph)) as u32;
-            for y in y0..y1 {
-                for x in x0..x1 {
-                    let edge = x - x0 < 2 * scale
-                        || y - y0 < 2 * scale
-                        || x1 - x <= 2 * scale
-                        || y1 - y <= 2 * scale;
-                    let pixel: u32 = if edge { 0xffeeeeee } else { 0x50303030 };
-                    let offset = ((y as usize * pw as usize) + x as usize) * 4;
-                    canvas[offset..offset + 4].copy_from_slice(&pixel.to_ne_bytes());
-                }
-            }
-        }
+        paint_overlay(canvas, (pw, ph), scale, s.index, selection);
         s.layer.wl_surface().set_buffer_scale(s.scale.max(1));
         s.layer.wl_surface().damage_buffer(0, 0, iw, ih);
         if let Err(e) = buffer.attach_to(s.layer.wl_surface()) {
@@ -596,10 +614,7 @@ impl PointerHandler for App {
                             .iter()
                             .find(|o| o.layer.wl_surface() == &surface)
                         {
-                            println!(
-                                "selection output={} x={} y={} width={} height={}",
-                                o.index, r.x, r.y, r.width, r.height
-                            );
+                            report_selection(o.index, r);
                         }
                         self.exit = true;
                     }
@@ -655,11 +670,25 @@ mod tests {
         assert_eq!(rectangle((1., 2.), (1., 2.)).width, 0.);
     }
     #[test]
+    fn selection_is_scaled_and_clipped_to_the_current_buffer() {
+        let mut canvas = [0xa5; 16 * 12 * 4 + 16];
+        let selection = rectangle((10., 5.), (-1., 1.));
+        paint_overlay(&mut canvas, (16, 12), 2, 1, Some(selection));
+        let pixel = |x: usize, y: usize| {
+            let i = (y * 16 + x) * 4;
+            u32::from_ne_bytes(canvas[i..i + 4].try_into().unwrap())
+        };
+        assert_eq!(pixel(0, 2), 0xffeeeeee);
+        assert_eq!(pixel(15, 9), 0xffeeeeee);
+        assert_eq!(pixel(15, 10), 0xff70e0b0);
+        assert!(canvas[16 * 12 * 4..].iter().all(|&p| p == 0xa5));
+    }
+    #[test]
     fn reused_shm_slot_keeps_padding_untouched_and_covers_each_edge() {
         let (width, height) = (12usize, 10usize);
         let image_bytes = width * height * 4;
         let mut canvas = vec![0xa5; image_bytes + 64];
-        paint_overlay(&mut canvas, (width as u32, height as u32), 1, 0);
+        paint_overlay(&mut canvas, (width as u32, height as u32), 1, 0, None);
         let border = 0xffd68cffu32.to_ne_bytes();
         for (x, y) in [
             (0, 0),

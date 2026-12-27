@@ -1,0 +1,7 @@
+output added id=57 name=Some("X11-0") logical_size=Some((800, 600)) scale=1
+output added id=58 name=Some("X11-1") logical_size=Some((600, 400)) scale=1
+surface configured output=0 logical=800x600 scale=1 buffer=800x600
+surface configured output=1 logical=600x400 scale=1 buffer=600x400
+surface configured output=1 logical=600x400 scale=1 buffer=600x400
+selection output=1 x=150 y=100 width=300 height=200
+overlay closed

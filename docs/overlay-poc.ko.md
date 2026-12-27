@@ -1,8 +1,20 @@
-# Wayland 오버레이 기술 검증
+# Wayland·X11 오버레이 기술 검증
 
 이 문서는 Waytoys 공통 UI 호스트의 기반을 선택하기 위한 Rust 오버레이 프로토타입의 실행·검증 기록이다. 프로토타입은 완성된 UI 호스트가 아니며, 창 배치, 화면 캡처, 클립보드 기능을 구현하지 않는다.
 
-## 검증 환경
+## 네이티브 X11 실행
+
+KDE X11에서 KWin 합성을 켜고 저장소 루트에서 실행한다. [X11 의존성과 세션 감지](x11.ko.md)를 사용한다.
+
+```sh
+cargo build -p waytoys-overlay --locked
+./target/debug/waytoys-overlay --display
+./target/debug/waytoys-overlay --select
+```
+
+표시 모드는 입력을 아래 창으로 통과시킨다. Ctrl+C로 끝낸 뒤 선택 모드를 실행한다. 왼쪽 드래그로 사각형을 선택하고 Esc로 취소한다. 출력 번호는 XRandR 모니터 이름순으로 0부터 시작한다. 드래그를 시작한 모니터의 왼쪽 위가 원점이며 배율은 1이다. 출력 구성이 바뀌면 표시를 갱신하고 진행 중인 선택을 취소한다. [두 화면에서 입력·선택·취소를 검사한 결과](experiments/2026-12-27-10.md)를 참고한다.
+
+## 중첩 Wayland 검증 환경
 
 2026-10-29 조사 당시 현재 로그인 세션은 Debian 13, KDE Plasma/KWin 6.3.6의 **X11**이다. `kwin_wayland`는 설치되어 있지만 현재 세션에 연결된 Wayland 디스플레이는 없다. 물리 모니터는 2560×1440과 1920×1080 두 대이고 모두 배율 1이다.
 
@@ -52,7 +64,7 @@ WAYTOYS_BIN="$PWD/target/debug/waytoys-overlay" dbus-run-session -- sh -c '
     sleep 0.1; count=$((count + 1))
   done
   if [ ! -S "$test_dir/$WAYLAND_DISPLAY" ]; then cat "$test_dir/kwin.log"; exit 1; fi
-  "$WAYTOYS_BIN" --select
+  XDG_SESSION_TYPE=wayland "$WAYTOYS_BIN" --select
 '
 ```
 

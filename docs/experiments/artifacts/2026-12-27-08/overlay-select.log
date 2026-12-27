@@ -1,0 +1,6 @@
+output added id=0 name="X11-left" logical_size=640x720 scale=1
+output added id=1 name="X11-right" logical_size=640x720 scale=1
+surface configured output=0 logical=640x720 scale=1 buffer=640x720
+surface configured output=1 logical=640x720 scale=1 buffer=640x720
+selection output=1 x=100 y=90 width=260 height=330
+overlay closed

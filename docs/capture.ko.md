@@ -32,6 +32,8 @@ sh scripts/install-capture.sh --binary "$PWD/target/release/waytoys-capture" --s
 sh scripts/install-capture.sh --restore-shortcut
 ```
 
+단축키 할당 전에 [KDE의 데스크톱 항목 등록](experiments/2026-12-27-14.md)을 확인한다. 최대 5초 안에 인식되지 않으면 기존 단축키를 변경하지 않는다. [X11에서 키 서버 재시작과 복구를 검증했다](experiments/2026-12-27-19.md).
+
 복구는 설치 후 사용자가 단축키를 바꾸지 않았을 때만 적용하며, 기록 파일을 보관용 이름으로 옮긴다. 실행 파일 등록은 유지한다. `--shortcut` 없이 설치하면 단축키를 변경하지 않는다.
 
 ## 시작 경로와 동작

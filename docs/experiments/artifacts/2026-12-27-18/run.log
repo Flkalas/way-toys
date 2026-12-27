@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 810, in <module>
+    main()
+    ~~~~^^
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 181, in main
+    proxy = session.get_object('org.kde.kglobalaccel', '/kglobalaccel', follow_name_owner_changes=True)
+  File "/usr/lib/python3/dist-packages/dbus/bus.py", line 221, in get_object
+    self._require_main_loop()   # we don't get the signals otherwise
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+RuntimeError: To make asynchronous calls, receive signals or export objects, D-Bus connections must be attached to a main loop by passing mainloop=... to the constructor or calling dbus.set_default_main_loop(...)

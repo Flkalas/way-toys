@@ -241,6 +241,9 @@ impl App {
             Message::Close => return iced::exit(),
             Message::Focused => self.focused = true,
             Message::Unfocused => {
+                if crate::paste_target::picker_has_x11_focus() {
+                    return Task::none();
+                }
                 if std::mem::take(&mut self.focused) && !self.working {
                     return iced::exit();
                 }

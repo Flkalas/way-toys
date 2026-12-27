@@ -1,0 +1,14 @@
+Installed /tmp/waytoys-x11-n653cqjk/data/applications/org.waytoys.Waytoys.desktop -> /home/mark/Sources/way-toys-x11/target/release/waytoys-settings
+Installed /tmp/waytoys-x11-n653cqjk/data/icons/hicolor/scalable/apps/org.waytoys.Waytoys.svg
+kbuildsycoca6 running...
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+Meta+V assigned to Waytoys Clipboard; previous keys saved in /tmp/waytoys-x11-n653cqjk/state/waytoys/paste-shortcut.json
+Installed /tmp/waytoys-x11-n653cqjk/data/applications/org.waytoys.Paste.desktop -> /home/mark/Sources/way-toys-x11/target/release/waytoys-paste
+kbuildsycoca6 running...
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+Meta+Shift+S assigned to Waytoys Capture; previous keys saved in /tmp/waytoys-x11-n653cqjk/state/waytoys/capture-shortcut.json
+Installed /tmp/waytoys-x11-n653cqjk/data/applications/org.waytoys.Capture.desktop -> /home/mark/Sources/way-toys-x11/target/release/waytoys-capture
+kbuildsycoca6 running...
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+Restored the previous Meta+V assignment; desktop entry retained
+Restored the previous Meta+Shift+S assignment; desktop entry retained

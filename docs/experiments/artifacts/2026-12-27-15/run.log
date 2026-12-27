@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 761, in <module>
+    main()
+    ~~~~^^
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 240, in main
+    wait_for(lambda: int(run('xdotool', 'getactivewindow').stdout) == first)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 41, in wait_for
+    raise RuntimeError(f'Timed out: {last}')
+RuntimeError: Timed out: None

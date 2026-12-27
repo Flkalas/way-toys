@@ -12,6 +12,8 @@ import subprocess
 import tempfile
 import time
 
+from waytoys_shortcuts import register_launcher
+
 MARKER = '# Managed by Waytoys Capture\n'
 COMPONENT = 'org.waytoys.Capture.desktop'
 KEY = 0x10000000 | 0x02000000 | ord('S')  # Qt Meta + Shift + S
@@ -61,6 +63,7 @@ def shortcuts(restore=False):
         backup.rename(backup.with_name(f'capture-shortcut-restored-{time.time_ns()}.json'))
         print('Restored the previous Meta+Shift+S assignment; desktop entry retained')
         return
+    register_launcher(api, ACTION)
     owners = api.getGlobalShortcutsByKey(KEY)
     records = []
     for info in owners:
@@ -80,7 +83,6 @@ def shortcuts(restore=False):
     try:
         for record in records:
             set_keys(record['action'], record['installed'])
-        api.doRegister(dbus.Array(ACTION, signature='s'))
         # SetPresent (2) | NoAutoloading (4): both persist and activate now.
         assigned = api.setShortcut(dbus.Array(ACTION, signature='s'), dbus.Array([KEY], signature='i'), dbus.UInt32(6))
         if [int(x) for x in assigned] != [KEY]:

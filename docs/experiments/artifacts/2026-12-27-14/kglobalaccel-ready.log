@@ -1,0 +1,41 @@
+kf.globalaccel.kglobalacceld: QList("org.waytoys.Paste.desktop", "_launch", "Waytoys Clipboard", "Clipboard history")
+kf.globalaccel.kglobalacceld: "org.waytoys.Paste.desktop" not found
+kf.globalaccel.kglobalacceld: "org.waytoys.Paste.desktop"
+kf.globalaccel.kglobalacceld: QList("org.waytoys.Paste.desktop", "_launch", "Waytoys Clipboard", "Clipboard history")
+kf.globalaccel.kglobalacceld: "org.waytoys.Paste.desktop" not found
+kf.globalaccel.kglobalacceld: "org.waytoys.Paste.desktop"
+kf.globalaccel.kglobalacceld: QList("org.waytoys.Paste.desktop", "_launch", "Waytoys Clipboard", "Clipboard history")
+kf.globalaccel.kglobalacceld: "org.waytoys.Paste.desktop" not found
+kf.globalaccel.kglobalacceld: "org.waytoys.Paste.desktop"
+kf.globalaccel.kglobalacceld: QList("org.waytoys.Paste.desktop", "_launch", "Waytoys Clipboard", "Clipboard history")
+kf.globalaccel.kglobalacceld: "org.waytoys.Paste.desktop" not found
+kf.globalaccel.kglobalacceld: "org.waytoys.Paste.desktop"
+kf.globalaccel.kglobalacceld: "org.waytoys.Paste.desktop" "default" "_launch"
+kf.globalaccel.kglobalacceld: Registering key "Meta+V" for "org.waytoys.Paste.desktop" : "_launch"
+kf.globalaccel.kglobalacceld: QList("org.waytoys.Capture.desktop", "_launch", "Waytoys Capture", "Capture a region")
+kf.globalaccel.kglobalacceld: "org.waytoys.Capture.desktop" not found
+kf.globalaccel.kglobalacceld: "org.waytoys.Capture.desktop"
+kf.globalaccel.kglobalacceld: QList("org.waytoys.Capture.desktop", "_launch", "Waytoys Capture", "Capture a region")
+kf.globalaccel.kglobalacceld: "org.waytoys.Capture.desktop" not found
+kf.globalaccel.kglobalacceld: "org.waytoys.Capture.desktop"
+kf.globalaccel.kglobalacceld: QList("org.waytoys.Capture.desktop", "_launch", "Waytoys Capture", "Capture a region")
+kf.globalaccel.kglobalacceld: "org.waytoys.Capture.desktop" not found
+kf.globalaccel.kglobalacceld: "org.waytoys.Capture.desktop"
+kf.globalaccel.kglobalacceld: QList("org.waytoys.Capture.desktop", "_launch", "Waytoys Capture", "Capture a region")
+kf.globalaccel.kglobalacceld: "org.waytoys.Capture.desktop" not found
+kf.globalaccel.kglobalacceld: "org.waytoys.Capture.desktop"
+kf.globalaccel.kglobalacceld: QList("org.waytoys.Capture.desktop", "_launch", "Waytoys Capture", "Capture a region")
+kf.globalaccel.kglobalacceld: "org.waytoys.Capture.desktop" not found
+kf.globalaccel.kglobalacceld: "org.waytoys.Capture.desktop"
+kf.globalaccel.kglobalacceld: QList("org.waytoys.Capture.desktop", "_launch", "Waytoys Capture", "Capture a region")
+kf.globalaccel.kglobalacceld: "org.waytoys.Capture.desktop" not found
+kf.globalaccel.kglobalacceld: "org.waytoys.Capture.desktop"
+kf.globalaccel.kglobalacceld: "org.waytoys.Capture.desktop" "default" "_launch"
+kf.globalaccel.kglobalacceld: Registering key "Meta+Shift+S" for "org.waytoys.Capture.desktop" : "_launch"
+kf.globalaccel.kglobalacceld: Unregistering key "Meta+V" for "org.waytoys.Paste.desktop" : "_launch"
+kf.globalaccel.kglobalacceld: Unregistering key "Meta+Shift+S" for "org.waytoys.Capture.desktop" : "_launch"
+kf.globalaccel.kglobalacceld: Registering key "Meta+V" for "org.waytoys.Paste.desktop" : "_launch"
+kf.globalaccel.kglobalacceld: Registering key "Meta+Shift+S" for "org.waytoys.Capture.desktop" : "_launch"
+kf.globalaccel.kglobalacceld: Processed key "Meta+Shift+S" , current sequence "Meta+Shift+S" = "_launch"
+kf.globalaccel.kglobalacceld: Processed key "Meta+V" , current sequence "Meta+V" = "_launch"
+kf.globalaccel.kglobalacceld: Processed key "Meta+V" , current sequence "Meta+V" = "_launch"

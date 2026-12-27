@@ -1,0 +1,13 @@
+   Compiling waytoys-paste v0.1.0 (/home/mark/Sources/way-toys-x11/crates/waytoys-paste)
+    Finished `release` profile [optimized] target(s) in 36.36s
+Traceback (most recent call last):
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 766, in <module>
+    main()
+    ~~~~^^
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 396, in main
+    check_opacity('drag', .4)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 385, in check_opacity
+    assert abs(value - expected) < .001, (step, value, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('drag', 0.8, 0.4)

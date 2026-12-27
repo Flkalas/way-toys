@@ -1,0 +1,23 @@
+--- a/scripts/test-x11.py
++++ b/scripts/test-x11.py
+@@ -178,10 +178,8 @@
+             if args.kglobalacceld:
+                 import dbus as dbus_client
+                 session = dbus_client.bus.BusConnection(env['DBUS_SESSION_BUS_ADDRESS'])
+-                def shortcut_api():
+-                    proxy = session.get_object('org.kde.kglobalaccel', '/kglobalaccel')
+-                    return dbus_client.Interface(proxy, 'org.kde.KGlobalAccel')
+-                shortcuts = shortcut_api()
++                proxy = session.get_object('org.kde.kglobalaccel', '/kglobalaccel', follow_name_owner_changes=True)
++                shortcuts = dbus_client.Interface(proxy, 'org.kde.KGlobalAccel')
+                 def owners():
+                     return {key: sorted([str(info[2]), str(info[0])] for info in shortcuts.getGlobalShortcutsByKey(code))
+                             for key, code in [('Meta+V', 0x10000056), ('Meta+Shift+S', 0x12000053), ('Print', 0x01000009)]}
+@@ -217,7 +215,6 @@
+                 wait_for(lambda: not has_service('org.kde.kglobalaccel'))
+                 start('kglobalaccel-restart', args.kglobalacceld)
+                 wait_for(lambda: has_service('org.kde.kglobalaccel'))
+-                shortcuts = shortcut_api()
+                 results['shortcuts_after_restart'] = owners()
+                 assert results['shortcuts_after_restart'] == results['shortcuts_assigned']
+             if args.stale_wayland:

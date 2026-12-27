@@ -55,6 +55,26 @@ fn is_picker(class: &WmClass) -> bool {
         .any(|name| name == super::PICKER_APP_ID.as_bytes() || name == b"waytoys-paste")
 }
 
+// KGlobalAccel temporarily grabs the keyboard for Meta+V. Winit reports
+// FocusOut even though X11 and KWin still point at the picker. Closing on
+// that event races the next process, which must find the existing D-Bus name.
+pub(super) fn picker_focused() -> Result<bool> {
+    let display = Display::open().map_err(|e| e.to_string())?;
+    let conn = &display.conn;
+    let focus = conn.get_input_focus()?.reply()?.focus;
+    if focus <= 1 || focus == display.root() {
+        return Ok(false);
+    }
+    let atom = display
+        .atom("_NET_ACTIVE_WINDOW")
+        .map_err(|e| e.to_string())?;
+    Ok(active(&display, atom)? == focus
+        && WmClass::get(conn, focus)?
+            .reply()?
+            .as_ref()
+            .is_some_and(is_picker))
+}
+
 fn keycodes(first: u8, stride: u8, keysyms: &[u32]) -> Option<(u8, u8)> {
     // Use the server's mapping, not evdev keycodes or a fixed X11 offset.
     if stride == 0 {

@@ -1,0 +1,37 @@
+Traceback (most recent call last):
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 134, in install
+    output = run('/usr/bin/python3', ROOT/f'scripts/install-{kind}.py', *options)
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 104, in run
+    return subprocess.run([str(x) for x in command], cwd=ROOT, env=env,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          check=True, capture_output=True, timeout=15, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '/home/mark/Sources/way-toys-x11/scripts/install-capture.py', '--binary', '/home/mark/Sources/way-toys-x11/target/release/waytoys-capture', '--shortcut']' returned non-zero exit status 1.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 733, in <module>
+    main()
+    ~~~~^^
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 188, in main
+    install(kind, '--binary', binaries/f'waytoys-{kind}', '--shortcut')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 136, in install
+    raise AssertionError(error.stderr.decode()) from error
+AssertionError: kbuildsycoca6 running...
+kf.service.services: The desktop file "/usr/share/applications/xfreerdp3-file.desktop" references the action "Edit" but doesn't define it
+Traceback (most recent call last):
+  File "/home/mark/Sources/way-toys-x11/scripts/install-capture.py", line 138, in <module>
+    main()
+    ~~~~^^
+  File "/home/mark/Sources/way-toys-x11/scripts/install-capture.py", line 134, in main
+    shortcuts()
+    ~~~~~~~~~^^
+  File "/home/mark/Sources/way-toys-x11/scripts/install-capture.py", line 87, in shortcuts
+    raise RuntimeError('KDE did not accept Meta+Shift+S')
+RuntimeError: KDE did not accept Meta+Shift+S
+

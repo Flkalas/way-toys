@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 766, in <module>
+    main()
+    ~~~~^^
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 262, in main
+    raise AssertionError(toggle)
+AssertionError: {'before': dbus.String(':1.52'), 'window': 20971522, 'active': 20971522, 'focus': 20971522, 'title': 'Waytoys Clipboard', 'events': [['FocusOut', 1], ['FocusIn', 2], ['UnmapNotify', None], ['FocusOut', 0], ['DestroyNotify', None]], 'after': dbus.String(':1.57'), 'same_window': False}

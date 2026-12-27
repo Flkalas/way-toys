@@ -1,0 +1,19 @@
+{
+  "desktop-restart": {
+    "head": "df0a09ba8c707a0eae8c9c4ccb256212e5130c12",
+    "time": "2026-12-27T17:15:04+0900",
+    "command": ["scripts/test-x11.py", "--xvfb", "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb", "--split-monitors", "--output", ".artifacts/desktop-restart/integration", "--binaries", "target/release", "--kglobalacceld", "/usr/lib/x86_64-linux-gnu/libexec/kglobalacceld", "--stale-wayland"],
+    "hashes": {
+      "crates/waytoys-paste/src/paste_target.rs": "46e24b586acfbeec30aa4170425d2929e994ea1f073be2e1fa52f50717c88d4f",
+      "crates/waytoys-paste/src/paste_target/x11.rs": "bdbde557058cdc2820ae2409eaaa98131b40126cc18fdfd07ee2cdb11519f8c7",
+      "crates/waytoys-paste/src/picker.rs": "0df2a0b88fc48a2b5b538039f9f34392c3575b3ed39a14f2bea2b81a66886b7b",
+      "scripts/install-capture.py": "54e8e2cd9eec7fca0354dcedbed62e41793871fb62f958902e45204dd03fe134",
+      "scripts/install-paste.py": "23866fd01b56614297b9c914c33d795b84f73dd71f6cd32e48692bafc38f6b96",
+      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
+      "scripts/test-tray-action.py": "c60046b49544c7a4f71356841e1ca285f679e3b0ff40e313c540dafbed24132f",
+      "scripts/test-x11.py": "12df6e0ec8f532b66b7303c429a3cffd2aac3061d5ecf57964db26a8f6dea08f",
+      "scripts/waytoys_shortcuts.py": "8d96f31c3b6dba463924bd9d790311b3b50b4fdece86a517838ae1b49d28ac41"
+    },
+    "results": {}
+  }
+}

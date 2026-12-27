@@ -1,0 +1,56 @@
+{
+  "toggle-trace": {
+    "head": "df0a09ba8c707a0eae8c9c4ccb256212e5130c12",
+    "time": "2026-12-27T17:10:03+0900",
+    "command": ["scripts/test-x11.py", "--xvfb", "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb", "--split-monitors", "--output", ".artifacts/toggle-trace/integration", "--binaries", "target/release", "--kglobalacceld", "/usr/lib/x86_64-linux-gnu/libexec/kglobalacceld"],
+    "hashes": {
+      "crates/waytoys-paste/src/paste_target.rs": "fdc52b56a495a8a1ea450b36347624dd1dbaa64bb61af20bb678a1543d9c312b",
+      "crates/waytoys-paste/src/paste_target/x11.rs": "e31cd91103bf0555b461dc6478e10c6acf8bf0c1c62b20315dc12fce5fcd12de",
+      "crates/waytoys-paste/src/picker.rs": "61512f0901f7195c3bbbfed8f7b28591c5cd232d2c6a3b8659f5d4d1a118824f",
+      "scripts/install-capture.py": "54e8e2cd9eec7fca0354dcedbed62e41793871fb62f958902e45204dd03fe134",
+      "scripts/install-paste.py": "23866fd01b56614297b9c914c33d795b84f73dd71f6cd32e48692bafc38f6b96",
+      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
+      "scripts/test-tray-action.py": "c60046b49544c7a4f71356841e1ca285f679e3b0ff40e313c540dafbed24132f",
+      "scripts/test-x11.py": "60e7b18c734780e6f3060036622f470bbb517cd28f95af4dfc85da502bff19b5",
+      "scripts/waytoys_shortcuts.py": "8d96f31c3b6dba463924bd9d790311b3b50b4fdece86a517838ae1b49d28ac41"
+    },
+    "results": {
+      "shortcuts_before": {"Meta+V": [], "Meta+Shift+S": [["org.kde.spectacle.desktop", "_launch"]]},
+      "paste_backup": [],
+      "after_paste": {"Meta+V": [["org.waytoys.Paste.desktop", "_launch"]], "Meta+Shift+S": [["org.kde.spectacle.desktop", "_launch"]]},
+      "capture_backup": [{"action": ["org.kde.spectacle.desktop", "_launch", "Spectacle", "Spectacle"], "before": [16777225, 301989971], "installed": [16777225]}],
+      "after_capture": {"Meta+V": [["org.waytoys.Paste.desktop", "_launch"]], "Meta+Shift+S": [["org.waytoys.Capture.desktop", "_launch"]]},
+      "shortcuts_assigned": {"Meta+V": [["org.waytoys.Paste.desktop", "_launch"]], "Meta+Shift+S": [["org.waytoys.Capture.desktop", "_launch"]]},
+      "tray": ["open", "settings", "capture"],
+      "meta_v": {"before": ":1.52", "window": 20971522, "active": 20971522, "focus": 20971522, "title": "Waytoys Clipboard", "events": [["FocusOut", 1], ["FocusIn", 2], ["UnmapNotify", null], ["FocusOut", 0], ["DestroyNotify", null]], "after": ":1.57", "same_window": false}
+    }
+  },
+  "toggle-first": {
+    "head": "df0a09ba8c707a0eae8c9c4ccb256212e5130c12",
+    "time": "2026-12-27T17:11:33+0900",
+    "command": ["scripts/test-x11.py", "--xvfb", "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb", "--split-monitors", "--output", ".artifacts/toggle-first/integration", "--binaries", "target/release", "--kglobalacceld", "/usr/lib/x86_64-linux-gnu/libexec/kglobalacceld"],
+    "hashes": {
+      "crates/waytoys-paste/src/paste_target.rs": "46e24b586acfbeec30aa4170425d2929e994ea1f073be2e1fa52f50717c88d4f",
+      "crates/waytoys-paste/src/paste_target/x11.rs": "bdbde557058cdc2820ae2409eaaa98131b40126cc18fdfd07ee2cdb11519f8c7",
+      "crates/waytoys-paste/src/picker.rs": "0df2a0b88fc48a2b5b538039f9f34392c3575b3ed39a14f2bea2b81a66886b7b",
+      "scripts/install-capture.py": "54e8e2cd9eec7fca0354dcedbed62e41793871fb62f958902e45204dd03fe134",
+      "scripts/install-paste.py": "23866fd01b56614297b9c914c33d795b84f73dd71f6cd32e48692bafc38f6b96",
+      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
+      "scripts/test-tray-action.py": "c60046b49544c7a4f71356841e1ca285f679e3b0ff40e313c540dafbed24132f",
+      "scripts/test-x11.py": "60e7b18c734780e6f3060036622f470bbb517cd28f95af4dfc85da502bff19b5",
+      "scripts/waytoys_shortcuts.py": "8d96f31c3b6dba463924bd9d790311b3b50b4fdece86a517838ae1b49d28ac41"
+    },
+    "results": {
+      "shortcuts_before": {"Meta+V": [], "Meta+Shift+S": [["org.kde.spectacle.desktop", "_launch"]]},
+      "paste_backup": [],
+      "after_paste": {"Meta+V": [["org.waytoys.Paste.desktop", "_launch"]], "Meta+Shift+S": [["org.kde.spectacle.desktop", "_launch"]]},
+      "capture_backup": [{"action": ["org.kde.spectacle.desktop", "_launch", "Spectacle", "Spectacle"], "before": [16777225, 301989971], "installed": [16777225]}],
+      "after_capture": {"Meta+V": [["org.waytoys.Paste.desktop", "_launch"]], "Meta+Shift+S": [["org.waytoys.Capture.desktop", "_launch"]]},
+      "shortcuts_assigned": {"Meta+V": [["org.waytoys.Paste.desktop", "_launch"]], "Meta+Shift+S": [["org.waytoys.Capture.desktop", "_launch"]]},
+      "tray": ["open", "settings", "capture"],
+      "meta_v": {"before": ":1.48", "window": 23068674, "active": 23068674, "focus": 23068674, "title": "Waytoys Clipboard", "events": [["FocusOut", 1], ["FocusIn", 2], ["UnmapNotify", null], ["FocusOut", 0], ["DestroyNotify", null]]},
+      "meta_v_toggle": true,
+      "opacity": {"initial": 0.8, "drag": 0.8}
+    }
+  }
+}

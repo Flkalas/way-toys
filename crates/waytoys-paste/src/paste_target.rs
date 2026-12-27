@@ -7,6 +7,10 @@ use zbus::blocking::{Connection, Proxy};
 
 pub const PICKER_APP_ID: &str = "org.waytoys.Paste";
 
+pub fn picker_has_x11_focus() -> bool {
+    Session::current() == Ok(Session::X11) && x11::picker_focused().unwrap_or(false)
+}
+
 fn excluded(app: &str) -> bool {
     matches!(
         app,

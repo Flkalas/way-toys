@@ -5,6 +5,7 @@ Requires Xvfb, kwin_x11, xauth, xclip, xdotool, xrandr, qdbus6, Python
 dbus/gi/Pillow/Xlib and built workspace binaries. No host shortcuts are changed.
 The screen-lock service is a fixture; this does not test the real lock screen.
 Clipboard scopes use the caller's systemd user manager with the isolated DISPLAY.
+--kglobalacceld also tests the real KDE desktop launchers, shortcuts and tray actions.
 """
 import argparse
 from contextlib import closing
@@ -12,6 +13,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import signal
 import subprocess
@@ -45,6 +47,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--split-monitors', action='store_true', help='Also exercise two synthetic XRandR monitors')
     parser.add_argument('--stale-wayland', action='store_true', help='Inherit a stale Wayland socket name in X11 apps')
+    parser.add_argument('--kglobalacceld', type=Path, help='Start this KDE shortcut server on the private display')
     args = parser.parse_args()
     binaries = args.binaries.resolve()
     out = args.output.resolve()
@@ -63,20 +66,30 @@ def main():
         env = os.environ.copy()
         env.pop('WAYLAND_DISPLAY', None)
         env.pop('WAYLAND_SOCKET', None)
-        env.update(XDG_SESSION_TYPE='x11', QT_QPA_PLATFORM='xcb', XDG_CURRENT_DESKTOP='KDE',
+        env.update(HOME=str(work), XDG_SESSION_TYPE='x11', QT_QPA_PLATFORM='xcb', XDG_CURRENT_DESKTOP='KDE',
                    XDG_CONFIG_HOME=str(work/'config'), XDG_DATA_HOME=str(work/'data'),
                    XDG_STATE_HOME=str(work/'state'), XDG_CACHE_HOME=str(work/'cache'),
                    XDG_RUNTIME_DIR=str(work/'runtime'), LIBGL_ALWAYS_SOFTWARE='1',
-                   KWIN_COMPOSE='O2')
+                   XDG_CONFIG_DIRS='/etc/xdg', XDG_DATA_DIRS='/usr/local/share:/usr/share',
+                   KDE_APPLICATIONS_AS_SERVICE='0', KDE_APPLICATIONS_AS_SCOPE='0',
+                   PYTHONDONTWRITEBYTECODE='1', KWIN_COMPOSE='O2')
         (work/'runtime').mkdir(mode=0o700)
-        # Only systemd-run is routed to the real user manager. Every desktop app
-        # and the KWin scripting adapter use the private D-Bus session below.
+        # Only the xclip scopes may reach the real user manager. Never start
+        # desktop apps or a persistent Waytoys service on the host bus.
         real_systemd = shutil.which('systemd-run')
         env['WAYTOYS_TEST_SYSTEMD_BUS'] = env.get('DBUS_SESSION_BUS_ADDRESS', '')
         env['WAYTOYS_TEST_SYSTEMD_RUNTIME'] = os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}')
         (work/'bin').mkdir()
         wrapper = work/'bin/systemd-run'
-        wrapper.write_text('#!/bin/sh\nexport DBUS_SESSION_BUS_ADDRESS="$WAYTOYS_TEST_SYSTEMD_BUS"\nexport XDG_RUNTIME_DIR="$WAYTOYS_TEST_SYSTEMD_RUNTIME"\nexec '+real_systemd+' "$@"\n')
+        wrapper.write_text(f'''#!/bin/sh
+case "$1 $2 $3 $4 $5 $6 $7" in
+    "--user --scope --quiet --collect --unit waytoys-clipboard-"*" xclip") ;;
+    *) exit 64 ;;
+esac
+export DBUS_SESSION_BUS_ADDRESS="$WAYTOYS_TEST_SYSTEMD_BUS"
+export XDG_RUNTIME_DIR="$WAYTOYS_TEST_SYSTEMD_RUNTIME"
+exec {shlex.quote(real_systemd)} "$@"
+''')
         wrapper.chmod(0o700)
         env['PATH'] = str(work/'bin')+os.pathsep+env['PATH']
 
@@ -106,6 +119,24 @@ def main():
         def runtime(method='Status', *values):
             return json.loads(dbus('org.waytoys.Runtime1', '/Waytoys', 'org.waytoys.Runtime1.'+method, *values))
 
+        def has_service(service):
+            return dbus('org.freedesktop.DBus', '/org/freedesktop/DBus',
+                        'org.freedesktop.DBus.NameHasOwner', service) == 'true'
+
+        def tray(action):
+            value = json.loads(run('/usr/bin/python3', ROOT/'scripts/test-tray-action.py',
+                                   '--pid', runtime_process.pid, action).stdout)
+            assert value['pid'] == runtime_process.pid, value
+            results.setdefault('tray', []).append(value['action'])
+
+        def install(kind, *options):
+            try:
+                output = run('/usr/bin/python3', ROOT/f'scripts/install-{kind}.py', *options)
+            except subprocess.CalledProcessError as error:
+                raise AssertionError(error.stderr.decode()) from error
+            with (out/'install.log').open('ab') as log:
+                log.write(output.stdout + output.stderr)
+
         def window(name):
             return run('xdotool', 'search', '--onlyvisible', '--name', '^'+name+'$').stdout.decode().splitlines()[-1]
 
@@ -125,12 +156,70 @@ def main():
             run('xauth', '-f', work/'auth', 'add', env['DISPLAY'], '.', os.urandom(16).hex())
             start('xvfb', args.xvfb, env['DISPLAY'], '-screen', '0', '1280x720x24', '-nolisten', 'tcp', '-auth', work/'auth')
             wait_for(lambda: run('xdpyinfo'))
-            bus = subprocess.Popen(['dbus-daemon', '--session', '--nofork', '--print-address=1'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            # No activation directories. An absent service must stay absent
+            # instead of starting another desktop or portal in the host environment.
+            config = work/'bus.conf'
+            config.write_text('<busconfig><type>session</type>'
+                              f'<listen>unix:path={work/"bus"}</listen>'
+                              '<policy context="default"><allow send_destination="*"/>'
+                              '<allow receive_sender="*"/><allow own="*"/></policy></busconfig>')
+            bus = subprocess.Popen(['dbus-daemon', f'--config-file={config}', '--nofork', '--print-address=1'],
+                                   env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
             processes.append(bus)
             env['DBUS_SESSION_BUS_ADDRESS'] = bus.stdout.readline().strip()
+            assert env['DBUS_SESSION_BUS_ADDRESS'].startswith(f'unix:path={work}/bus,')
             start('lock-fixture', '/usr/bin/python3', ROOT/'scripts/x11-session-fixture.py')
+            if args.kglobalacceld:
+                with patch.dict(env, QT_LOGGING_RULES='*globalaccel*.debug=true'):
+                    accel = start('kglobalaccel', args.kglobalacceld)
+                wait_for(lambda: has_service('org.kde.kglobalaccel'))
             start('kwin', 'kwin_x11', '--replace')
             wait_for(lambda: dbus('org.kde.KWin', '/KWin', 'org.kde.KWin.supportInformation'))
+            if args.kglobalacceld:
+                import dbus as dbus_client
+                session = dbus_client.bus.BusConnection(env['DBUS_SESSION_BUS_ADDRESS'])
+                def shortcut_api():
+                    proxy = session.get_object('org.kde.kglobalaccel', '/kglobalaccel')
+                    return dbus_client.Interface(proxy, 'org.kde.KGlobalAccel')
+                shortcuts = shortcut_api()
+                def owners():
+                    return {key: sorted([str(info[2]), str(info[0])] for info in shortcuts.getGlobalShortcutsByKey(code))
+                            for key, code in [('Meta+V', 0x10000056), ('Meta+Shift+S', 0x12000053), ('Print', 0x01000009)]}
+                # There is no plasmashell on the isolated display. Model its
+                # existing clipboard action in the real shortcut daemon.
+                if not owners()['Meta+V']:
+                    plasma = dbus_client.Array(['plasmashell', 'show-on-mouse-pos', 'Plasma', 'Clipboard'], signature='s')
+                    shortcuts.doRegister(plasma)
+                    shortcuts.setShortcut(plasma, dbus_client.Array([0x10000056], signature='i'), dbus_client.UInt32(6))
+                results['shortcuts_before'] = owners()
+                assert results['shortcuts_before']['Meta+V'] == [['plasmashell', 'show-on-mouse-pos']]
+                install('desktop', '--binary', binaries/'waytoys-settings')
+                for kind in ('paste', 'capture'):
+                    try:
+                        install(kind, '--binary', binaries/f'waytoys-{kind}', '--shortcut')
+                    finally:
+                        backup = work/f'state/waytoys/{kind}-shortcut.json'
+                        if backup.exists():
+                            results[f'{kind}_backup'] = json.loads(backup.read_text())
+                        results[f'after_{kind}'] = owners()
+                results['shortcuts_assigned'] = owners()
+                assert results['shortcuts_assigned'] == {
+                    'Meta+V': [['org.waytoys.Paste.desktop', '_launch']],
+                    'Meta+Shift+S': [['org.waytoys.Capture.desktop', '_launch']],
+                    'Print': results['shortcuts_before']['Print'],
+                }, results['shortcuts_assigned']
+                def saved_shortcuts():
+                    rc = (work/'config/kglobalshortcutsrc').read_text()
+                    return all(f'org.waytoys.{name}.desktop' in rc for name in ('Paste', 'Capture'))
+                wait_for(saved_shortcuts)
+                accel.terminate()
+                accel.wait(timeout=5)
+                wait_for(lambda: not has_service('org.kde.kglobalaccel'))
+                start('kglobalaccel-restart', args.kglobalacceld)
+                wait_for(lambda: has_service('org.kde.kglobalaccel'))
+                shortcuts = shortcut_api()
+                results['shortcuts_after_restart'] = owners()
+                assert results['shortcuts_after_restart'] == results['shortcuts_assigned']
             if args.stale_wayland:
                 env['WAYLAND_DISPLAY'] = 'waytoys-missing-display'
                 results['stale_wayland'] = True
@@ -139,6 +228,16 @@ def main():
             result = runtime('SetZonesEnabled', 'true')
             assert result['ready'], result
             results['runtime_ready'] = True
+            if args.kglobalacceld:
+                for action in ('open', 'settings'):
+                    tray(action)
+                    wait_for(lambda: window('Waytoys'))
+                    dbus('org.waytoys.Settings1', '/Settings', 'org.waytoys.Settings1.Close', '')
+                    wait_for(lambda: not has_service('org.waytoys.Settings1'))
+                tray('capture')
+                wait_for(lambda: window('waytoys-capture'))
+                run('xdotool', 'key', 'Escape')
+                wait_for(lambda: not has_service('org.waytoys.Capture1'))
             outputs = json.loads(run(binaries/'waytoys-zones-editor', '--list-outputs', '--json').stdout)
             assert outputs[0]['logical_size'] == [1280,720], outputs
             results['outputs'] = outputs
@@ -155,6 +254,55 @@ def main():
 
             start('capture-probe', ROOT/'target/capture-probe')
             wait_for(lambda: window('WaytoysCaptureProbe'))
+            if args.kglobalacceld:
+                picker_bus = 'org.waytoys.PastePicker1'
+                time.sleep(.3)
+                run('xdotool', 'windowactivate', '--sync', window('WaytoysCaptureProbe'))
+                run('xdotool', 'key', '--clearmodifiers', 'Super_L+v')
+                first = int(wait_for(lambda: window('Waytoys Clipboard')))
+                time.sleep(.6)
+                toggle = results['meta_v'] = {'before': session.get_name_owner(picker_bus), 'window': first}
+                toggle['active'] = int(run('xdotool', 'getactivewindow').stdout)
+                toggle['focus'] = int(run('xdotool', 'getwindowfocus', '-f').stdout)
+                toggle['title'] = run('xdotool', 'getactivewindow', 'getwindowname').stdout.decode().strip()
+                screenshot('meta-v')
+                assert toggle['active'] == first, toggle
+                with patch.dict(os.environ, env), closing(display.Display(env['DISPLAY'])) as server:
+                    selected = server.create_resource_object('window', first)
+                    selected.change_attributes(event_mask=X.FocusChangeMask | X.StructureNotifyMask)
+                    server.sync()
+                    # A bare keyboard grab must not dismiss the picker.
+                    assert server.screen().root.grab_keyboard(False, X.GrabModeAsync, X.GrabModeAsync,
+                                                               X.CurrentTime) == X.GrabSuccess
+                    try:
+                        time.sleep(.35)
+                        assert session.get_name_owner(picker_bus) == toggle['before']
+                    finally:
+                        server.ungrab_keyboard(X.CurrentTime)
+                        server.sync()
+                    time.sleep(.2)
+                    assert session.get_name_owner(picker_bus) == toggle['before']
+                    results['grab_keeps_picker'] = True
+                    run('xdotool', 'key', '--clearmodifiers', 'Super_L+v')
+                    time.sleep(.8)
+                    server.sync()
+                    toggle['events'] = []
+                    while server.pending_events():
+                        event = server.next_event()
+                        toggle['events'].append([type(event).__name__, getattr(event, 'mode', None)])
+                    if has_service(picker_bus):
+                        toggle['after'] = session.get_name_owner(picker_bus)
+                        toggle['same_window'] = first == int(window('Waytoys Clipboard'))
+                        raise AssertionError(toggle)
+                results['meta_v_toggle'] = True
+                # A real change of focus should still dismiss the window.
+                run('xdotool', 'key', '--clearmodifiers', 'Super_L+v')
+                picker = wait_for(lambda: window('Waytoys Clipboard'))
+                wait_for(lambda: run('xdotool', 'getactivewindow').stdout.decode().strip() == picker)
+                run('xdotool', 'windowactivate', '--sync', window('WaytoysCaptureProbe'))
+                wait_for(lambda: not has_service(picker_bus))
+                results['focus_change_closes_picker'] = True
+                wait_for(lambda: runtime()['ready'])
             def probe(place=None, opacity=None):
                 command = ['/usr/bin/python3', ROOT/'scripts/kwin-window-probe.py', '--caption', 'WaytoysCaptureProbe']
                 if place:
@@ -273,9 +421,15 @@ def main():
             # Start with a non-default opacity so restoring to 1.0 cannot pass.
             opacity = results['opacity'] = {}
             def check_opacity(step, expected):
-                value = probe()['opacity']
-                opacity[step] = value
-                assert abs(value - expected) < .001, (step, value, expected)
+                def matches():
+                    observation = probe()
+                    opacity[step] = observation['opacity']
+                    return abs(opacity[step] - expected) < .001
+                try:
+                    wait_for(matches, timeout=1.5)
+                except RuntimeError as error:
+                    screenshot('opacity-failure')
+                    raise AssertionError((step, probe(), expected, runtime()['ready'])) from error
             def escape_drag():
                 run('xdotool', 'key', 'Escape', 'mouseup', '1', 'keyup', 'Shift_L')
                 time.sleep(.25)
@@ -384,13 +538,19 @@ def main():
             time.sleep(.4)
             screenshot('capture-before')
 
-            capture = start('capture', binaries/'waytoys-capture')
+            if args.kglobalacceld:
+                run('xdotool', 'key', '--clearmodifiers', 'Super_L+Shift_L+s')
+            else:
+                capture = start('capture', binaries/'waytoys-capture')
             wait_for(lambda: window('waytoys-capture'))
             run('xdotool', 'mousemove', '150', '150', 'mousedown', '1', 'mousemove', '450', '350')
             time.sleep(.2)
             screenshot('capture-selection')
             run('xdotool', 'mouseup', '1')
-            assert capture.wait(timeout=8) == 0
+            if args.kglobalacceld:
+                wait_for(lambda: not has_service('org.waytoys.Capture1'))
+            else:
+                assert capture.wait(timeout=8) == 0
             png = run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
             (out/'captured.png').write_bytes(png)
             with Image.open(out/'captured.png') as im:
@@ -415,19 +575,27 @@ def main():
             def pastes():
                 return [json.loads(line) for line in (out/'pasted.jsonl').read_text().splitlines()]
             consumer = window('WaytoysPasteProbe')
-            def open_picker(target=consumer):
+            def open_picker(target=consumer, source='runtime'):
                 run('xdotool', 'windowactivate', '--sync', target)
-                runtime('ShowPaste', '')
+                if source == 'shortcut':
+                    run('xdotool', 'key', '--clearmodifiers', 'Super_L+v')
+                elif source == 'tray':
+                    tray('paste')
+                else:
+                    runtime('ShowPaste', '')
                 picker = wait_for(lambda: window('Waytoys Clipboard'))
                 wait_for(lambda: run('xdotool', 'getactivewindow').stdout.decode().strip() == picker)
                 time.sleep(.3)
                 return picker
             def picker_closed():
-                return dbus('org.freedesktop.DBus', '/org/freedesktop/DBus',
-                            'org.freedesktop.DBus.NameHasOwner', 'org.waytoys.PastePicker1') == 'false'
+                return not has_service('org.waytoys.PastePicker1')
+            if args.kglobalacceld:
+                open_picker(source='tray')
+                run('xdotool', 'key', 'Escape')
+                wait_for(picker_closed)
             text_id = results['text_history']['entries'][0]['id']
             dbus('org.waytoys.Paste1', '/Paste', 'org.waytoys.Paste1.Pin', str(text_id), 'true')
-            open_picker()
+            open_picker(source='shortcut' if args.kglobalacceld else 'runtime')
             screenshot('picker')
             run('xdotool', 'type', '--clearmodifiers', 'Waytoys clipboard')
             time.sleep(.3)
@@ -499,9 +667,17 @@ def main():
             results['lock_state_fixture'] = True
 
             probe(opacity=.8)
+            if args.kglobalacceld:
+                for kind in ('paste', 'capture'):
+                    install(kind, '--restore-shortcut')
+                results['shortcuts_restored'] = owners()
+                assert results['shortcuts_restored'] == results['shortcuts_before']
             begin_drag()
             check_opacity('before_quit', .4)
-            runtime('Quit', '')
+            if args.kglobalacceld:
+                tray('quit')
+            else:
+                runtime('Quit', '')
             assert runtime_process.wait(timeout=6) == 0
             check_opacity('quit', .8)
             escape_drag()

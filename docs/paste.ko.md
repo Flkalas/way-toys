@@ -42,6 +42,8 @@ Windows의 PVE 웹 콘솔은 호스트 Windows가 Meta+V를 먼저 처리할 수
 sh scripts/install-paste.sh --restore-shortcut
 ```
 
+단축키 할당 전에 [KDE의 데스크톱 항목 등록](experiments/2026-12-27-14.md)을 확인한다. 최대 5초 안에 인식되지 않으면 기존 단축키를 변경하지 않는다. [X11에서 키 서버 재시작과 복구를 검증했다](experiments/2026-12-27-19.md).
+
 설치 후 다른 프로그램이나 사용자가 해당 할당을 바꿨으면 복구도 거부하고 현재 값을 보존한다. 복구가 성공하면 백업 파일을 보관용 이름으로 옮기며 desktop entry는 남긴다. KDE의 기존 기록을 가져오거나 삭제하지 않는다.
 
 ## 저장과 한도

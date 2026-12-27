@@ -1,0 +1,3 @@
+kf.kio.gui: Failed to determine systemd version, falling back to extremely legacy forking mode.
+captured output=screen x11=0,0 1280x720
+copied image/png 300x200 bytes=764

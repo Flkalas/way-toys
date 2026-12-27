@@ -17,12 +17,16 @@ use waytoys_desktop::x11::{
 };
 use zbus::blocking::{Connection, Proxy};
 
+const ZONES_SCRIPT: &str = "waytoys-x11-zones";
+const RESTORE_SCRIPT: &str = "waytoys-x11-restore";
+
 pub struct Bridge {
     display: Arc<Display>,
     connection: Connection,
     pub epoch: String,
     pub owner: String,
     pub screens: Vec<zones::Output>,
+    pub restore: Option<Opacity>,
     keys: BTreeMap<u32, u32>,
     input: InputState,
     _file: tempfile::NamedTempFile,
@@ -35,6 +39,49 @@ pub struct Input {
     #[serde(rename = "desktopFile")]
     pub desktop_file: String,
     pub screens: Vec<zones::Output>,
+    pub opacity: Option<Opacity>,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+pub struct Opacity {
+    id: String,
+    original: f64,
+    #[serde(skip_serializing)]
+    pub held: bool,
+}
+
+/// Pin both calls to the same KWin instance. The returned file keeps the
+/// source alive while the script is in use.
+fn run_script(
+    connection: &Connection,
+    owner: &str,
+    name: &str,
+    source: &str,
+) -> Result<tempfile::NamedTempFile, Box<dyn std::error::Error>> {
+    let mut file = tempfile::NamedTempFile::new()?;
+    file.write_all(source.as_bytes())?;
+    file.flush()?;
+    let scripting = Proxy::new(connection, owner, "/Scripting", "org.kde.kwin.Scripting")?;
+    let _: bool = scripting.call("unloadScript", &(name,))?;
+    let id: i32 = scripting.call(
+        "loadScript",
+        &(file.path().to_str().ok_or("invalid script path")?, name),
+    )?;
+    if id < 0 {
+        return Err("KWin X11 스크립트를 불러오지 못했습니다".into());
+    }
+    let script = Proxy::new(
+        connection,
+        owner,
+        format!("/Scripting/Script{id}"),
+        "org.kde.kwin.Script",
+    )?;
+    let result: Result<(), _> = script.call("run", &());
+    if result.is_err() || name == RESTORE_SCRIPT {
+        let _: bool = scripting.call("unloadScript", &(name,))?;
+    }
+    result?;
+    Ok(file)
 }
 
 /// Keep RandR names as layout keys. A KWin screen can contain multiple
@@ -104,40 +151,19 @@ impl Bridge {
                 "x11-{}",
                 std::fs::read_to_string("/proc/sys/kernel/random/uuid")?.trim()
             );
-            let mut file = tempfile::NamedTempFile::new()?;
-            writeln!(file, "const epoch = {};", serde_json::to_string(&epoch)?)?;
-            file.write_all(include_bytes!("../../../kwin/x11/zones.js"))?;
-            file.flush()?;
-            let scripting = Proxy::new(
-                connection,
-                "org.kde.KWin",
-                "/Scripting",
-                "org.kde.kwin.Scripting",
-            )?;
-            let _: bool = scripting.call("unloadScript", &("waytoys-x11-zones",))?;
-            let id: i32 = scripting.call(
-                "loadScript",
-                &(
-                    file.path().to_str().ok_or("invalid script path")?,
-                    "waytoys-x11-zones",
-                ),
-            )?;
-            if id < 0 {
-                return Err("KWin X11 스크립트를 불러오지 못했습니다".into());
-            }
-            let script = Proxy::new(
-                connection,
-                "org.kde.KWin",
-                format!("/Scripting/Script{id}"),
-                "org.kde.kwin.Script",
-            )?;
-            let _: () = script.call("run", &())?;
+            let source = format!(
+                "const epoch = {};\n{}",
+                serde_json::to_string(&epoch)?,
+                include_str!("../../../kwin/x11/zones.js")
+            );
+            let file = run_script(connection, &owner, ZONES_SCRIPT, &source)?;
             Ok(Self {
                 display,
                 connection: connection.clone(),
                 epoch,
                 owner,
                 screens: vec![],
+                restore: None,
                 keys,
                 input,
                 _file: file,
@@ -187,7 +213,7 @@ impl Bridge {
                 "/Scripting",
                 "org.kde.kwin.Scripting",
             )?;
-            scripting.call("isScriptLoaded", &("waytoys-x11-zones",))
+            scripting.call("isScriptLoaded", &(ZONES_SCRIPT,))
         })();
         check.map_err(|e| e.to_string())
     }
@@ -270,11 +296,25 @@ impl Drop for Bridge {
     fn drop(&mut self) {
         if let Ok(p) = Proxy::new(
             &self.connection,
-            "org.kde.KWin",
+            self.owner.as_str(),
             "/Scripting",
             "org.kde.kwin.Scripting",
         ) {
-            let _: Result<bool, _> = p.call("unloadScript", &("waytoys-x11-zones",));
+            let _: Result<bool, _> = p.call("unloadScript", &(ZONES_SCRIPT,));
+            // An unload disconnects the timer and finish signal. If it
+            // interrupts a move, restore only the window and value we own.
+            if let Some(opacity) = self.restore.take() {
+                let source = format!(
+                    "const saved = {};\n{}",
+                    serde_json::json!(opacity),
+                    include_str!("../../../kwin/x11/restore.js")
+                );
+                if let Err(error) =
+                    run_script(&self.connection, &self.owner, RESTORE_SCRIPT, &source)
+                {
+                    eprintln!("X11 창 불투명도 복구 실패: {error}");
+                }
+            }
         }
     }
 }

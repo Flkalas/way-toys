@@ -538,6 +538,10 @@ impl Runtime {
             .excluded_apps
             .lines()
             .any(|a| !a.is_empty() && (a == input.app || a == input.desktop_file));
+        // KWin restores opacity synchronously before sending the final event.
+        if event.kind != "update" {
+            bridge.restore = None;
+        }
         let (shift, ctrl, cancelled) = bridge.input(event.kind == "drop")?;
         (event.shift, event.ctrl) = (shift, ctrl);
         if cancelled && event.kind == "drop" {
@@ -545,7 +549,7 @@ impl Runtime {
             self.show();
             return Ok(serde_json::json!({"epoch":event.epoch,"id":event.id,"sequence":event.sequence,"cancelled":true}).to_string());
         }
-        if excluded {
+        if excluded || cancelled {
             event.shift = false;
         }
         // Use KWin's current desktop on every drag, including the final
@@ -578,6 +582,21 @@ impl Runtime {
             .layouts
             .get(&event.output)
             .map(|l| l.output.zone_area());
+        let reply = if event.kind == "update" {
+            let active = event.shift && area.is_some();
+            let transparent =
+                active && self.preferences.preferences.make_dragged_window_transparent;
+            // Cover the interval before KWin receives this reply, then
+            // forget the old value as soon as it reports releasing it.
+            bridge.restore = input.opacity.filter(|o| transparent || o.held);
+            serde_json::json!({
+                "epoch": event.epoch, "id": event.id, "sequence": event.sequence,
+                "active": active, "transparent": transparent
+            })
+            .to_string()
+        } else {
+            "{}".into()
+        };
         let changed = self
             .drag
             .update(event, &self.layouts, &self.preferences.preferences)?;
@@ -591,7 +610,7 @@ impl Runtime {
         if changed || screens_changed {
             self.show();
         }
-        Ok("{}".into())
+        Ok(reply)
     }
     fn show(&mut self) {
         if let Some(overlay) = self.overlay.as_mut() {

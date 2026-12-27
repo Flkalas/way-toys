@@ -2,9 +2,17 @@
 // Observe native moves; never replace the user's tile tree or global bindings.
 let drag = null;
 let nextId = 0;
-let busy = false;
 let timer = new QTimer();
 timer.interval = 32;
+
+function restore(current) {
+    const original = current.originalOpacity;
+    current.originalOpacity = null;
+    if (original !== null && !current.window.deleted &&
+            Math.abs(current.window.opacity - original * 0.5) < 0.00001) {
+        current.window.opacity = original;
+    }
+}
 
 function screenAreas(screen) {
     const g = screen.geometry;
@@ -18,7 +26,7 @@ function screenAreas(screen) {
 }
 
 function request(kind, current) {
-    if (!current || (busy && kind === "update")) return;
+    if (current.busy && kind === "update") return;
     const window = current.window;
     const sequence = ++current.sequence;
     const pointer = workspace.cursorPos;
@@ -26,12 +34,30 @@ function request(kind, current) {
     const value = {epoch: epoch, id: current.id, sequence: sequence, kind: kind,
         position: [pointer.x, pointer.y], app: String(window.resourceClass),
         desktopFile: String(window.desktopFileName), screens: workspace.screens.map(screenAreas)};
-    busy = true;
+    if (kind === "update") {
+        value.opacity = {id: String(window.internalId), held: current.originalOpacity !== null,
+            original: current.originalOpacity === null ? window.opacity : current.originalOpacity};
+    }
+    current.busy = true;
     callDBus("org.waytoys.Runtime1", "/Waytoys", "org.waytoys.Runtime1", "X11Event", JSON.stringify(value), function (raw) {
-        busy = false;
-        if (kind !== "drop" || !raw || Date.now() - sent > 150 || nextId !== current.id) return;
+        current.busy = false;
+        if (!raw || Date.now() - sent > 150 || nextId !== current.id || current.sequence !== sequence) return;
         const answer = JSON.parse(raw);
         if (answer.epoch !== epoch || answer.id !== current.id || answer.sequence !== sequence) return;
+        if (kind === "update") {
+            if (current !== drag || window.deleted) return;
+            current.lastReply = Date.now();
+            const active = answer.active && window.move && !window.minimized && !window.fullScreen;
+            if (active) workspace.hideOutline();
+            if (!active || !answer.transparent) {
+                restore(current);
+            } else if (current.originalOpacity === null && window.opacity === value.opacity.original) {
+                current.originalOpacity = window.opacity;
+                window.opacity = current.originalOpacity * 0.5;
+            }
+            return;
+        }
+        if (kind !== "drop") return;
         if (window.move || window.resize || window.deleted || window.minimized || window.fullScreen) return;
         if (answer.cancelled) {
             window.tile = current.tile;
@@ -61,13 +87,20 @@ function request(kind, current) {
         window.frameGeometry = {x:x, y:y, width:width, height:height};
     });
 }
-timer.timeout.connect(function () { if (drag) request("update", drag); });
+timer.timeout.connect(function () {
+    if (!drag) return;
+    // Even an outstanding D-Bus call must not leave an unresponsive
+    // host's window dimmed until the end of the move.
+    if (Date.now() - drag.lastReply > 320) restore(drag);
+    request("update", drag);
+});
 function track(window) {
     window.interactiveMoveResizeStarted.connect(function () {
         if (!window.move || !window.normalWindow || !window.moveable || !window.resizeable || window.fullScreen || String(window.resourceClass).indexOf("waytoys") === 0) return;
         const r = window.frameGeometry;
-        drag = {window:window, id:++nextId, sequence:0, start:[r.x,r.y,r.width,r.height], tile:window.tile};
-        busy = false;
+        if (drag) restore(drag);
+        drag = {window:window, id:++nextId, sequence:0, start:[r.x,r.y,r.width,r.height], tile:window.tile,
+            busy:false, originalOpacity:null, lastReply:Date.now()};
         request("update", drag);
         timer.start();
     });
@@ -76,6 +109,7 @@ function track(window) {
         timer.stop();
         const current = drag;
         drag = null;
+        restore(current);
         const r = window.frameGeometry;
         const a = current.start;
         // KWin restores the initial frame on Esc. A drop back at the exact

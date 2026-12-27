@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -158,6 +159,18 @@ def main():
                 return json.loads(run(*command).stdout)['windows'][0]
             def geometry(place=None):
                 return probe(place)['geometry']
+            def begin_drag():
+                geometry([300, 150, 620, 320])
+                run('xdotool', 'mousemove', '400', '165', 'mousedown', '1')
+                time.sleep(.1)
+                run('xdotool', 'mousemove', '420', '185', 'keydown', 'Shift_L', 'mousemove', str(tx), str(ty))
+                time.sleep(.35)
+
+            def drop():
+                run('xdotool', 'mouseup', '1', 'keyup', 'Shift_L')
+                time.sleep(.3)
+                return geometry()
+
             layout_path = next((work/'zones/outputs').glob('*.json'))
             preview = json.loads(run(binaries/'waytoys-zones', 'preview', layout_path, '0', '1280', '720').stdout)
             target = preview['zones'][-1]['rect']
@@ -212,18 +225,6 @@ def main():
                 rect = zones['zones'][-1]['rect']
                 expected = [rect['x'], rect['y'] + 48, rect['width'], rect['height']]
 
-                def begin_drag():
-                    geometry([300, 150, 620, 320])
-                    run('xdotool', 'mousemove', '400', '165', 'mousedown', '1')
-                    time.sleep(.1)
-                    run('xdotool', 'mousemove', '420', '185', 'keydown', 'Shift_L', 'mousemove', str(tx), str(ty))
-                    time.sleep(.35)
-
-                def drop():
-                    run('xdotool', 'mouseup', '1', 'keyup', 'Shift_L')
-                    time.sleep(.3)
-                    return geometry()
-
                 begin_drag()
                 def preview_visible():
                     screenshot('panel-drag')
@@ -264,6 +265,89 @@ def main():
                 assert restored == results['zones_snap'], restored
                 results['panel_removed'] = restored
 
+            # Start with a non-default opacity so restoring to 1.0 cannot pass.
+            opacity = results['opacity'] = {}
+            def check_opacity(step, expected):
+                value = probe()['opacity']
+                opacity[step] = value
+                assert abs(value - expected) < .001, (step, value, expected)
+            def escape_drag():
+                run('xdotool', 'key', 'Escape', 'mouseup', '1', 'keyup', 'Shift_L')
+                time.sleep(.25)
+            def preferences(**values):
+                (work/'zones/preferences.json').write_text(json.dumps(values))
+                assert runtime('Reload', '')['ready']
+
+            probe(opacity=.8)
+            check_opacity('initial', .8)
+            begin_drag()
+            check_opacity('drag', .4)
+            run('xdotool', 'keyup', 'Shift_L')
+            time.sleep(.2)
+            check_opacity('release_shift', .8)
+            run('xdotool', 'keydown', 'Shift_L')
+            time.sleep(.2)
+            check_opacity('press_shift_again', .4)
+            screenshot('transparent-drag')
+            escape_drag()
+            check_opacity('escape', .8)
+            begin_drag()
+            assert drop() == results['zones_snap']
+            check_opacity('drop', .8)
+
+            begin_drag()
+            check_opacity('before_pause', .4)
+            runtime_process.send_signal(signal.SIGSTOP)
+            try:
+                time.sleep(.8)
+                check_opacity('unresponsive', .8)
+            finally:
+                runtime_process.send_signal(signal.SIGCONT)
+            wait_for(lambda: abs(probe()['opacity'] - .4) < .001)
+            check_opacity('resumed', .4)
+            runtime('SetZonesEnabled', 'false')
+            check_opacity('disabled', .8)
+            escape_drag()
+            assert runtime('SetZonesEnabled', 'true')['ready']
+
+            # Respect changes from another script during or after an active
+            # move, even if the new value happens to equal our earlier dim.
+            begin_drag()
+            check_opacity('before_external', .4)
+            probe(opacity=.65)
+            escape_drag()
+            check_opacity('external_after_escape', .65)
+            probe(opacity=.8)
+            begin_drag()
+            run('xdotool', 'keyup', 'Shift_L')
+            time.sleep(.2)
+            check_opacity('released_before_external', .8)
+            probe(opacity=.4)
+            time.sleep(.2)
+            runtime('SetZonesEnabled', 'false')
+            check_opacity('external_after_disable', .4)
+            escape_drag()
+            assert runtime('SetZonesEnabled', 'true')['ready']
+            probe(opacity=.8)
+
+            preferences(make_dragged_window_transparent=False)
+            begin_drag()
+            check_opacity('preference_off', .8)
+            assert drop() == results['zones_snap']
+            preferences(excluded_apps=probe()['app'])
+            begin_drag()
+            check_opacity('excluded', .8)
+            escape_drag()
+            preferences(make_dragged_window_transparent=True)
+            begin_drag()
+            check_opacity('before_lock', .4)
+            dbus('org.freedesktop.ScreenSaver', '/ScreenSaver', 'org.freedesktop.ScreenSaver.SetActive', 'true')
+            wait_for(lambda: not runtime()['ready'])
+            check_opacity('locked', .8)
+            escape_drag()
+            dbus('org.freedesktop.ScreenSaver', '/ScreenSaver', 'org.freedesktop.ScreenSaver.SetActive', 'false')
+            wait_for(lambda: runtime()['ready'])
+            probe(opacity=1.0)
             start('paste-probe', ROOT/'target/paste-probe', out/'pasted.jsonl')
             wait_for(lambda: window('WaytoysPasteProbe'))
             runtime('SetPasteEnabled', 'true')
@@ -403,8 +487,14 @@ def main():
             wait_for(lambda: runtime()['ready'])
             results['lock_state_fixture'] = True
 
+            probe(opacity=.8)
+            begin_drag()
+            check_opacity('before_quit', .4)
             runtime('Quit', '')
             assert runtime_process.wait(timeout=6) == 0
+            check_opacity('quit', .8)
+            escape_drag()
+            probe(opacity=1.0)
             assert png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
             results['clipboard_survives_runtime_exit'] = True
             start('runtime-restart', binaries/'waytoys', '--background', '--app-config-dir', work/'app', '--config-dir', work/'zones')

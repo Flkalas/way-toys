@@ -1,0 +1,64 @@
+{
+  "opacity-final": {
+    "head": "3369d2dfd0f7c010a5d1b2c539cb9259900d7abd",
+    "time": "2026-12-27T16:49:11+0900",
+    "command": [
+      "scripts/test-x11.py",
+      "--xvfb",
+      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
+      "--split-monitors",
+      "--output",
+      ".artifacts/opacity-final/integration",
+      "--binaries",
+      "target/release"
+    ],
+    "hashes": {
+      "crates/waytoys-runtime/src/main.rs": "892d1495f78fa37a89e5f22fac11e58e7560777aca60851595c3cc405c3a11c0",
+      "crates/waytoys-runtime/src/x11.rs": "17758cf6cad3c75eeea218b623fa71fbf134ce2e25ea32d1bb0f913dd46f46d9",
+      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
+      "crates/waytoys-zones-settings/src/view.rs": "bce081c0d99d432386536ed7043ba0a4df780b9fb928a693df28c5a84e162a91",
+      "kwin/x11/restore.js": "c7fcfa45935aeeeb26f989beb70d40dde070bdc1079f637eb29cbd1304816eab",
+      "kwin/x11/zones.js": "8f7bf44f557f176badb1bb151ea778ab1bf4579e9db5049e5dfe1a032eeac92b",
+      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
+      "scripts/test-x11.py": "ef43818badf2812537c4cbfa35e58cc7a43f0cfe0b6044c731725fa8a1504f5b"
+    },
+    "results": {
+      "zones_snap": [
+        861,
+        16,
+        403,
+        688
+      ],
+      "panel_moved_during_drag": [
+        630,
+        16,
+        602,
+        688
+      ],
+      "opacity": {
+        "initial": 0.8,
+        "drag": 0.4,
+        "release_shift": 0.8,
+        "press_shift_again": 0.4,
+        "escape": 0.8,
+        "drop": 0.8,
+        "before_pause": 0.4,
+        "unresponsive": 0.8,
+        "resumed": 0.4,
+        "disabled": 0.8,
+        "before_external": 0.4,
+        "external_after_escape": 0.65,
+        "released_before_external": 0.8,
+        "external_after_disable": 0.4,
+        "preference_off": 0.8,
+        "excluded": 0.8,
+        "before_lock": 0.4,
+        "locked": 0.8,
+        "before_quit": 0.4,
+        "quit": 0.8
+      },
+      "clipboard_survives_runtime_exit": true,
+      "passed": true
+    }
+  }
+}

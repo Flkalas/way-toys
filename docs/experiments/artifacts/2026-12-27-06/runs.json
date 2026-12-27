@@ -1,0 +1,98 @@
+{
+  "opacity-control": {
+    "head": "3369d2dfd0f7c010a5d1b2c539cb9259900d7abd",
+    "time": "2026-12-27T16:42:35+0900",
+    "command": [
+      "scripts/test-x11.py",
+      "--xvfb",
+      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
+      "--split-monitors",
+      "--output",
+      ".artifacts/opacity-control/integration",
+      "--binaries",
+      "target/release"
+    ],
+    "hashes": {
+      "crates/waytoys-runtime/src/main.rs": "c2553d974d507cc113ce01bb74945b649af158323796cb8115f295b8678261a1",
+      "crates/waytoys-runtime/src/x11.rs": "25af35297879bbff8ec2b3b77ee97895bc37e4488f7f4d142ffb8cf977e0429b",
+      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
+      "crates/waytoys-zones-settings/src/view.rs": "13292a1d9c11e1abaee8b4795f7a90943f8aaa56ba66a5c8f0cb01cb15211fc0",
+      "kwin/x11/zones.js": "dbeb96e2785878b0d5c7d5540027c5a0bba44711ce6b7f7aedfc9d193a1a2120",
+      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
+      "scripts/test-x11.py": "67e16a0048d605a6768932cfe54e4713ededc2ecf9f15dcf7214dfc71f0978a8"
+    },
+    "results": {
+      "zones_snap": [
+        861,
+        16,
+        403,
+        688
+      ],
+      "panel_moved_during_drag": [
+        630,
+        16,
+        602,
+        688
+      ],
+      "opacity": {
+        "initial": 0.8,
+        "drag": 0.8
+      }
+    }
+  },
+  "opacity-first": {
+    "head": "3369d2dfd0f7c010a5d1b2c539cb9259900d7abd",
+    "time": "2026-12-27T16:47:14+0900",
+    "command": [
+      "scripts/test-x11.py",
+      "--xvfb",
+      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
+      "--split-monitors",
+      "--output",
+      ".artifacts/opacity-first/integration",
+      "--binaries",
+      "target/release"
+    ],
+    "hashes": {
+      "crates/waytoys-runtime/src/main.rs": "5a2a8566a72f85aa36b201eb66210fe8ad0acfdaeed94ccf292102006e66a836",
+      "crates/waytoys-runtime/src/x11.rs": "d4a5a625ac6d8ad618eada6dff73010e20ee907c6ef349f48c021992022814a4",
+      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
+      "crates/waytoys-zones-settings/src/view.rs": "bce081c0d99d432386536ed7043ba0a4df780b9fb928a693df28c5a84e162a91",
+      "kwin/x11/restore.js": "c7fcfa45935aeeeb26f989beb70d40dde070bdc1079f637eb29cbd1304816eab",
+      "kwin/x11/zones.js": "03d0e543643cf2f1b8fe84385561f3452a657f712bc13be4b048f914475912ed",
+      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
+      "scripts/test-x11.py": "67e16a0048d605a6768932cfe54e4713ededc2ecf9f15dcf7214dfc71f0978a8"
+    },
+    "results": {
+      "zones_snap": [
+        861,
+        16,
+        403,
+        688
+      ],
+      "panel_moved_during_drag": [
+        630,
+        16,
+        602,
+        688
+      ],
+      "opacity": {
+        "initial": 0.8,
+        "drag": 0.4,
+        "release_shift": 0.8,
+        "press_shift_again": 0.4,
+        "escape": 0.8,
+        "drop": 0.8,
+        "before_pause": 0.4,
+        "unresponsive": 0.8,
+        "resumed": 0.4,
+        "disabled": 0.8,
+        "preference_off": 0.8,
+        "excluded": 0.8,
+        "before_lock": 0.4,
+        "locked": 0.8
+      },
+      "passed": true
+    }
+  }
+}

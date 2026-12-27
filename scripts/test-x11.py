@@ -701,6 +701,32 @@ exec {shlex.quote(real_systemd)} "$@"
             assert cancel.wait(timeout=5) == 0
             assert png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
             results['capture_cancel_preserves_clipboard'] = True
+            def unchanged_png():
+                return png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
+            checked = run(binaries/'waytoys-capture', '--check')
+            results['capture_check'] = checked.stdout.decode().strip()
+            assert 'x11=0,0 1280x720' in results['capture_check'] and unchanged_png()
+            for reason in ('right-click', 'lock', 'terminate'):
+                capture = start('cancel-'+reason, binaries/'waytoys-capture')
+                wait_for(lambda: window('waytoys-capture'))
+                run('xdotool', 'mousemove', 180, 200, 'mousedown', 1, 'mousemove', 360, 320)
+                try:
+                    if reason == 'right-click':
+                        run('xdotool', 'click', 3)
+                    elif reason == 'lock':
+                        dbus('org.freedesktop.ScreenSaver', '/ScreenSaver',
+                             'org.freedesktop.ScreenSaver.SetActive', 'true')
+                    else:
+                        capture.terminate()
+                    assert capture.wait(timeout=5) == 0
+                finally:
+                    run('xdotool', 'mouseup', 1)
+                    if reason == 'lock':
+                        dbus('org.freedesktop.ScreenSaver', '/ScreenSaver',
+                             'org.freedesktop.ScreenSaver.SetActive', 'false')
+                wait_for(lambda: runtime()['ready'] and runtime()['paste_ready'])
+                results['capture_cancel_'+reason] = unchanged_png()
+                assert results['capture_cancel_'+reason], reason
             # Only the first, direct image test above sends Ctrl+V. From here
             # on, the picker must deliver each selected item exactly once.
             def pastes():
@@ -821,6 +847,18 @@ exec {shlex.quote(real_systemd)} "$@"
             results['pinned_after_restart'] = True
 
             if args.split_monitors:
+                split_monitors()
+                capture = start('capture-output-removed', binaries/'waytoys-capture')
+                wait_for(lambda: window('waytoys-capture'))
+                run('xdotool', 'mousemove', 700, 150, 'mousedown', 1, 'mousemove', 1000, 380)
+                try:
+                    join_monitors()
+                finally:
+                    run('xdotool', 'mouseup', 1)
+                assert capture.wait(timeout=5) == 0
+                results['capture_output_removed'] = unchanged_png()
+                assert results['capture_output_removed'], (out/'capture-output-removed.log').read_text()
+                wait_for(lambda: runtime()['ready'])
                 split_monitors()
                 outputs = json.loads(run(binaries/'waytoys-zones-editor', '--list-outputs', '--json').stdout)
                 assert len(outputs) == 2, outputs

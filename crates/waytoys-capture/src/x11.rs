@@ -109,6 +109,11 @@ pub fn run(check: bool, stop: Arc<AtomicBool>) -> Result<Option<Image>, Box<dyn 
                         selected =
                             image::selection(a, (f64::from(e.root_x), f64::from(e.root_y)), bounds);
                         if let Some(rect) = selected {
+                            // The pointer release may arrive before the next
+                            // RandR poll, even if root dimensions did not change.
+                            if display.outputs()? != outputs {
+                                return Ok(None);
+                            }
                             return Ok(Some(image::compose(&screens, rect)?));
                         }
                     }

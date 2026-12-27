@@ -205,6 +205,21 @@ exec {shlex.quote(real_systemd)} "$@"
             assert editor.wait(timeout=5) == 0
             report['switch_discard'] = True
 
+            def zone_count():
+                return len({cell for row in info(left)['cell-child-map'] for cell in row})
+            editor = edit('keyboard-split')
+            run('xdotool', 'key', 'Tab', 's', 'ctrl+s')
+            assert editor.wait(timeout=5) == 0
+            report['keyboard_split'] = zone_count()
+            assert report['keyboard_split'] == 4
+            editor = edit('keyboard-merge')
+            run('xdotool', 'key', 'Tab', 'Delete')
+            click(260, 396)  # Confirm merge
+            run('xdotool', 'key', 'ctrl+s')
+            assert editor.wait(timeout=5) == 0
+            report['keyboard_merge'] = zone_count()
+            assert report['keyboard_merge'] == 3
+
             canvas = ROOT/'crates/waytoys-zones-editor/examples/canvas-overlap.json'
             before = left.read_bytes()
             view = edit('canvas-preview', '--preview', canvas)
@@ -506,6 +521,34 @@ exec {shlex.quote(real_systemd)} "$@"
                 assert restored == results['zones_snap'], restored
                 results['panel_removed'] = restored
 
+            # The Ctrl range includes spacing between adjacent columns.
+            previous = preview['zones'][-2]['rect']
+            combined = [previous['x'], target['y'], target['x'] + target['width'] - previous['x'], target['height']]
+            union = results['ctrl_combined'] = {'expected': combined}
+            for mode in ('immediate', 'queued', 'release_ctrl_first'):
+                begin_drag()
+                run('xdotool', 'keydown', 'Control_R')
+                time.sleep(.25)
+                run('xdotool', 'mousemove', previous['x'] + previous['width']//2, ty)
+                time.sleep(.25)
+                if mode == 'queued':
+                    # Queue at least one 32ms KWin update before releasing
+                    # the keys. Resume inside the 150ms reply deadline.
+                    runtime_process.send_signal(signal.SIGSTOP)
+                    try:
+                        time.sleep(.065)
+                        run('xdotool', 'mouseup', '1', 'keyup', 'Control_R', 'keyup', 'Shift_L')
+                    finally:
+                        runtime_process.send_signal(signal.SIGCONT)
+                elif mode == 'release_ctrl_first':
+                    run('xdotool', 'keyup', 'Control_R', 'mouseup', '1', 'keyup', 'Shift_L')
+                else:
+                    run('xdotool', 'mouseup', '1', 'keyup', 'Control_R', 'keyup', 'Shift_L')
+                time.sleep(.35)
+                union[mode] = geometry()
+            assert union['immediate'] == union['queued'] == combined, union
+            assert union['release_ctrl_first'] == [previous[k] for k in ('x','y','width','height')], union
+
             # Start with a non-default opacity so restoring to 1.0 cannot pass.
             opacity = results['opacity'] = {}
             def check_opacity(step, expected):
@@ -794,6 +837,27 @@ exec {shlex.quote(real_systemd)} "$@"
                     assert im.size == (200,150)
                     assert im.convert('RGB').tobytes() == original.crop((600,150,800,300)).convert('RGB').tobytes()
                 results['cross_monitor_capture'] = True
+
+                # Moving with both modifiers across the monitor boundary
+                # starts a fresh selection on the destination layout.
+                (work/'zones/outputs/output-X11-right.json').write_bytes(layout_path.read_bytes())
+                wait_for(lambda: runtime('Reload', '')['ready'])
+                half = json.loads(run(binaries/'waytoys-zones', 'preview', layout_path, '0', '640', '720').stdout)
+                destination = half['zones'][-1]['rect']
+                right = [640+destination['x'], destination['y'], destination['width'], destination['height']]
+                geometry([80, 160, 500, 340])
+                run('xdotool', 'mousemove', 180, 175, 'mousedown', '1')
+                time.sleep(.1)
+                run('xdotool', 'mousemove', 200, 195, 'keydown', 'Shift_R',
+                    'keydown', 'Control_R', 'mousemove', 100, 300)
+                time.sleep(.35)
+                run('xdotool', 'mousemove', right[0]+right[2]//2, right[1]+right[3]//2)
+                time.sleep(.35)
+                screenshot('cross-monitor-drag')
+                run('xdotool', 'mouseup', '1', 'keyup', 'Control_R', 'keyup', 'Shift_R')
+                time.sleep(.3)
+                results['cross_monitor_drop'] = {'expected':right, 'actual':geometry()}
+                assert results['cross_monitor_drop']['actual'] == right, results['cross_monitor_drop']
 
                 # Exercise the standalone overlay independently of Zones.
                 # A real X11 client below it must keep focus and receive clicks.

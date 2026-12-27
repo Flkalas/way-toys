@@ -500,7 +500,7 @@ impl Runtime {
         }
         // Drain the selected XI2 events during idle periods as well as moves,
         // so an enabled runtime never accumulates a session's input backlog.
-        self.x11_bridge.as_mut().unwrap().input(false)?;
+        self.x11_bridge.as_mut().unwrap().drain_input()?;
         let outputs = self.x11_bridge.as_ref().unwrap().outputs()?;
         let layouts = zones::load_layouts(&self.paths.zones, &outputs)?;
         let changed = self.layouts != layouts || previous != self.preferences.preferences;
@@ -542,7 +542,7 @@ impl Runtime {
         if event.kind != "update" {
             bridge.restore = None;
         }
-        let (shift, ctrl, cancelled) = bridge.input(event.kind == "drop")?;
+        let (shift, ctrl, cancelled) = bridge.drag_input(&event)?;
         (event.shift, event.ctrl) = (shift, ctrl);
         if cancelled && event.kind == "drop" {
             self.drag.cancel(&event);

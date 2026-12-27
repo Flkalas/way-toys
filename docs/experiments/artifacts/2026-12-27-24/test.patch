@@ -1,0 +1,43 @@
+--- a/scripts/test-x11.py
++++ b/scripts/test-x11.py
+@@ -525,29 +525,26 @@
+             previous = preview['zones'][-2]['rect']
+             combined = [previous['x'], target['y'], target['x'] + target['width'] - previous['x'], target['height']]
+             union = results['ctrl_combined'] = {'expected': combined}
+-            for mode in ('immediate', 'queued', 'release_ctrl_first'):
++            samples = union['attempts'] = []
++            for cycle in range(12):
+                 begin_drag()
+                 run('xdotool', 'keydown', 'Control_R')
+                 time.sleep(.25)
+                 run('xdotool', 'mousemove', previous['x'] + previous['width']//2, ty)
+                 time.sleep(.25)
+-                if mode == 'queued':
+-                    # Queue at least one 32ms KWin update before releasing
+-                    # the keys. Resume inside the 150ms reply deadline.
++                paused = cycle % 2 == 1
++                if paused:
+                     runtime_process.send_signal(signal.SIGSTOP)
+-                    try:
++                try:
++                    if paused:
+                         time.sleep(.065)
+-                        run('xdotool', 'mouseup', '1', 'keyup', 'Control_R', 'keyup', 'Shift_L')
+-                    finally:
+-                        runtime_process.send_signal(signal.SIGCONT)
+-                elif mode == 'release_ctrl_first':
+-                    run('xdotool', 'keyup', 'Control_R', 'mouseup', '1', 'keyup', 'Shift_L')
+-                else:
+                     run('xdotool', 'mouseup', '1', 'keyup', 'Control_R', 'keyup', 'Shift_L')
++                finally:
++                    if paused:
++                        runtime_process.send_signal(signal.SIGCONT)
+                 time.sleep(.35)
+-                union[mode] = geometry()
+-            assert union['immediate'] == union['queued'] == combined, union
+-            assert union['release_ctrl_first'] == [previous[k] for k in ('x','y','width','height')], union
++                samples.append({'paused': paused, 'actual': geometry()})
++            assert all(item['actual'] == combined for item in samples), union
+
+             # Start with a non-default opacity so restoring to 1.0 cannot pass.
+             opacity = results['opacity'] = {}

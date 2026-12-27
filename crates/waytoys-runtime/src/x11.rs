@@ -3,6 +3,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     io::Write,
     sync::Arc,
+    time::{Duration, Instant},
 };
 use waytoys_desktop::x11::{
     Display,
@@ -217,7 +218,7 @@ impl Bridge {
         })();
         check.map_err(|e| e.to_string())
     }
-    pub fn input(&mut self, drop: bool) -> Result<(bool, bool, bool), String> {
+    pub fn drain_input(&mut self) -> Result<(), String> {
         // A round trip places all preceding input in this connection's event
         // queue, even when KWin's native move owns the keyboard/pointer grab.
         self.display
@@ -244,7 +245,11 @@ impl Bridge {
                 _ => {}
             }
         }
-        Ok(self.input.sample(drop))
+        Ok(())
+    }
+    pub fn drag_input(&mut self, event: &zones::Event) -> Result<(bool, bool, bool), String> {
+        self.drain_input()?;
+        Ok(self.input.sample(event.kind != "update"))
     }
 }
 
@@ -256,7 +261,7 @@ struct InputState {
     pressed: BTreeSet<u32>,
     left: bool,
     cancelled: bool,
-    released: Option<(bool, bool, bool)>,
+    released: Option<(Instant, (bool, bool, bool))>,
 }
 impl InputState {
     fn key(&mut self, symbol: u32, down: bool) {
@@ -272,23 +277,35 @@ impl InputState {
         }
     }
     fn button(&mut self, down: bool) {
-        self.left = down;
         if down {
             self.cancelled = false;
             self.released = None;
         } else {
-            self.released = Some(self.sample(false));
+            self.released = Some((Instant::now(), self.current()));
         }
+        self.left = down;
     }
-    fn sample(&self, drop: bool) -> (bool, bool, bool) {
-        if drop && let Some(released) = self.released {
-            return released;
-        }
+    fn current(&self) -> (bool, bool, bool) {
         (
             self.pressed.contains(&0xffe1) || self.pressed.contains(&0xffe2),
             self.pressed.contains(&0xffe3) || self.pressed.contains(&0xffe4),
-            self.cancelled,
+            self.left && self.cancelled,
         )
+    }
+    fn sample(&mut self, finished: bool) -> (bool, bool, bool) {
+        // A queued update can arrive after button-up but before KWin's
+        // drop. Reading live keys there would erase the Ctrl range anchor.
+        // Limit unrelated clicks to KWin's reply deadline and consume the
+        // snapshot on drop/cancel, never on idle drains.
+        let released = if finished {
+            self.released.take()
+        } else {
+            self.released
+        };
+        match released {
+            Some((at, state)) if at.elapsed() <= Duration::from_millis(150) => state,
+            _ => self.current(),
+        }
     }
 }
 
@@ -377,6 +394,44 @@ mod tests {
         state.key(0xffe1, true);
         state.key(0xffe1, false);
         state.button(false);
+        assert_eq!(state.sample(true), (false, false, false));
+    }
+    #[test]
+    fn queued_updates_preserve_the_control_range_through_drop() {
+        let mut state = InputState::default();
+        state.button(true);
+        state.key(0xffe1, true);
+        state.key(0xffe4, true);
+        assert_eq!(state.sample(false), (true, true, false));
+        state.button(false);
+        state.key(0xffe4, false);
+        assert_eq!(state.sample(false), (true, true, false));
+        state.key(0xffe1, false);
+        assert_eq!(state.sample(false), (true, true, false));
+        assert_eq!(state.sample(true), (true, true, false));
+        assert_eq!(state.sample(false), (false, false, false));
+    }
+    #[test]
+    fn releasing_control_before_mouse_up_ends_the_range() {
+        let mut state = InputState::default();
+        state.button(true);
+        state.key(0xffe2, true);
+        state.key(0xffe3, true);
+        state.key(0xffe3, false);
+        state.button(false);
+        state.key(0xffe2, false);
+        assert_eq!(state.sample(false), (true, false, false));
+        assert_eq!(state.sample(true), (true, false, false));
+    }
+    #[test]
+    fn stale_clicks_do_not_override_live_modifier_state() {
+        let mut state = InputState::default();
+        state.button(true);
+        state.key(0xffe1, true);
+        state.button(false);
+        state.key(0xffe1, false);
+        state.released.as_mut().unwrap().0 -= super::Duration::from_secs(1);
+        assert_eq!(state.sample(false), (false, false, false));
         assert_eq!(state.sample(true), (false, false, false));
     }
 }

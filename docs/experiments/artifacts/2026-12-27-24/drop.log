@@ -1,0 +1,36 @@
+DIAG 7 24 update x=639 shift=true ctrl=true cancelled=false
+DIAG 7 25 drop x=639 shift=true ctrl=true cancelled=false
+DIAG 7 target Some([434, 16, 830, 688])
+DIAG 8 23 update x=639 shift=false ctrl=false cancelled=false
+DIAG 8 24 drop x=639 shift=true ctrl=true cancelled=false
+DIAG 8 target Some([434, 16, 411, 688])
+DIAG 9 26 update x=639 shift=true ctrl=false cancelled=false
+DIAG 9 27 drop x=639 shift=true ctrl=true cancelled=false
+DIAG 9 target Some([434, 16, 411, 688])
+DIAG 10 28 update x=639 shift=false ctrl=false cancelled=false
+DIAG 10 29 drop x=639 shift=true ctrl=true cancelled=false
+DIAG 10 target Some([434, 16, 411, 688])
+DIAG 11 25 update x=639 shift=true ctrl=false cancelled=false
+DIAG 11 26 drop x=639 shift=true ctrl=true cancelled=false
+DIAG 11 target Some([434, 16, 411, 688])
+DIAG 12 25 update x=639 shift=false ctrl=false cancelled=false
+DIAG 12 26 drop x=639 shift=true ctrl=true cancelled=false
+DIAG 12 target Some([434, 16, 411, 688])
+DIAG 13 27 update x=639 shift=true ctrl=true cancelled=false
+DIAG 13 28 drop x=639 shift=true ctrl=true cancelled=false
+DIAG 13 target Some([434, 16, 830, 688])
+DIAG 14 28 update x=639 shift=false ctrl=false cancelled=false
+DIAG 14 29 drop x=639 shift=true ctrl=true cancelled=false
+DIAG 14 target Some([434, 16, 411, 688])
+DIAG 15 24 update x=639 shift=true ctrl=true cancelled=false
+DIAG 15 25 drop x=639 shift=true ctrl=true cancelled=false
+DIAG 15 target Some([434, 16, 830, 688])
+DIAG 16 20 update x=639 shift=false ctrl=false cancelled=false
+DIAG 16 21 drop x=639 shift=true ctrl=true cancelled=false
+DIAG 16 target Some([434, 16, 411, 688])
+DIAG 17 27 update x=639 shift=false ctrl=false cancelled=false
+DIAG 17 28 drop x=639 shift=true ctrl=true cancelled=false
+DIAG 17 target Some([434, 16, 411, 688])
+DIAG 18 29 update x=639 shift=false ctrl=false cancelled=false
+DIAG 18 30 drop x=639 shift=true ctrl=true cancelled=false
+DIAG 18 target Some([434, 16, 411, 688])

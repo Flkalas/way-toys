@@ -1,0 +1,42 @@
+{
+  "image-transfer-native": {
+    "head": "f45dc654b50e4744610f97bf111e0e7dca2e67ee",
+    "time": "2026-12-27T17:59:06+0900",
+    "command": [
+      "scripts/test-x11.py",
+      "--xvfb",
+      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
+      "--split-monitors",
+      "--output",
+      ".artifacts/image-transfer-native/integration",
+      "--binaries",
+      "target/release"
+    ],
+    "hashes": {
+      "crates/waytoys-desktop/src/clipboard.rs": "177151eb620822305a3c66ca27efac4f860f973b2d2959e03ddc8cba24b1cfde",
+      "crates/waytoys-runtime/src/main.rs": "5bec44fd6202095f1e8335fb4a4bd281c286aca3891539259b453c09ec79e307",
+      "crates/waytoys-runtime/src/x11.rs": "2881512e0cc38988ea323b7a076a586dd6e0163b0d3d3c6d2d85b042a3b96668",
+      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
+      "crates/waytoys-zones-settings/src/view.rs": "8391648482202a1376177566a5bfc3d8023049867e674821cd371444bf16e7f5",
+      "kwin/x11/zones.js": "8f7bf44f557f176badb1bb151ea778ab1bf4579e9db5049e5dfe1a032eeac92b",
+      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
+      "scripts/paste-probe.cpp": "764d5a8d618b80689c2a421ccc4ce30e8459edfcc6e91ece8965ecf5a6761400",
+      "scripts/test-x11.py": "93cbb04948c9ea3c69a89504cd6e450083a48ca5052fee303a8e209b313cdbbb"
+    },
+    "results": {
+      "qt_text_insertion": true,
+      "image_transfers": {
+        "image/png": {
+          "bytes": 4726310,
+          "sha256": "e333c5337f6588ad23985a4fd2d1862d278376df01606f314e995b69b42e86e4",
+          "direct": {
+            "height": 1024,
+            "kind": "image",
+            "sha256": "eade12615e27113018aacd572a0cc871fc0646a9b4efdbc6c4387d3fd55bab14",
+            "width": 1536
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+X11 maximum request units 65535
+65536 direct DATA 0 65536 True
+owner -15 Connected to X server. Using selection: XA_CLIPBOARD Using image/png. Waiting for selection requests, Control-C to quit   Waiting for selection request number 1   Waiting for selection request number 2
+65536 list TARGETS 0 b'TARGETS\nimage/png\n' DATA 0 65536 True
+owner -15 Connected to X server. Using selection: XA_CLIPBOARD Using image/png. Waiting for selection requests, Control-C to quit   Waiting for selection request number 1   Waiting for selection request number 2
+240000 direct DATA 0 240000 True
+owner -15 Connected to X server. Using selection: XA_CLIPBOARD Using image/png. Waiting for selection requests, Control-C to quit   Waiting for selection request number 1   Waiting for selection request number 2
+240000 list TARGETS 0 b'TARGETS\nimage/png\n' DATA 0 240000 True
+owner -15 Connected to X server. Using selection: XA_CLIPBOARD Using image/png. Waiting for selection requests, Control-C to quit   Waiting for selection request number 1   Waiting for selection request number 2
+262144 direct DATA 0 262144 True
+owner -15 Connected to X server. Using selection: XA_CLIPBOARD Using image/png. Waiting for selection requests, Control-C to quit   Waiting for selection request number 1   Waiting for selection request number 2
+262144 list TARGETS 0 b'TARGETS\nimage/png\n' DATA 0 262144 True
+owner -15 Connected to X server. Using selection: XA_CLIPBOARD Using image/png. Waiting for selection requests, Control-C to quit   Waiting for selection request number 1   Waiting for selection request number 2
+878310 direct DATA 0 878310 True
+owner -15 Connected to X server. Using selection: XA_CLIPBOARD Using image/png. Waiting for selection requests, Control-C to quit   Waiting for selection request number 1   Waiting for selection request number 2
+878310 list TARGETS 0 b'TARGETS\nimage/png\n' DATA 0 878310 True
+owner -15 Connected to X server. Using selection: XA_CLIPBOARD Using image/png. Waiting for selection requests, Control-C to quit   Waiting for selection request number 1   Waiting for selection request number 2
+4726310 direct DATA 0 4726310 True
+owner -15 Connected to X server. Using selection: XA_CLIPBOARD Using image/png. Waiting for selection requests, Control-C to quit   Waiting for selection request number 1   Waiting for selection request number 2
+4726310 list TARGETS 0 b'TARGETS\nimage/png\n' DATA 0 4726310 True
+owner -15 Connected to X server. Using selection: XA_CLIPBOARD Using image/png. Waiting for selection requests, Control-C to quit   Waiting for selection request number 1   Waiting for selection request number 2

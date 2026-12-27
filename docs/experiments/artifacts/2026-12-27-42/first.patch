@@ -1,0 +1,92 @@
+--- a/crates/waytoys-desktop/src/clipboard.rs
++++ b/crates/waytoys-desktop/src/clipboard.rs
+@@ -25,7 +25,6 @@
+ #[derive(Default)]
+ struct Transfer {
+     incremental: bool,
+-    data_type: Option<Atom>,
+     bytes: Vec<u8>,
+ }
+
+@@ -40,20 +39,13 @@
+         if reply.type_ == incr {
+             // Some owners, including xclip, supply no length hint. Never
+             // allocate from a hint or count it as clipboard content.
+-            if self.incremental
+-                || reply.format != 32
+-                || reply.bytes_after != 0
+-                || !matches!(reply.value.len(), 0 | 4)
+-            {
++            if self.incremental || reply.format != 32 || reply.bytes_after != 0 {
+                 return Err("X11 클립보드 분할 전송 형식이 잘못됐습니다".into());
+             }
+             self.incremental = true;
+             return Ok(false);
+         }
+-        if reply.type_ == NONE
+-            || reply.format != format
+-            || self.data_type.is_some_and(|t| t != reply.type_)
+-        {
++        if reply.type_ == NONE || reply.format != format {
+             return Err("X11 클립보드 응답 형식이 잘못됐습니다".into());
+         }
+         if reply.bytes_after != 0 || reply.value.len() > limit - self.bytes.len() {
+@@ -62,12 +54,7 @@
+         // A complete incremental response ends with a zero-length value
+         // for our property, not a missing property or an unrelated event.
+         let done = !self.incremental || reply.value.is_empty();
+-        self.data_type = Some(reply.type_);
+-        if self.bytes.is_empty() {
+-            self.bytes = reply.value;
+-        } else {
+-            self.bytes.extend_from_slice(&reply.value);
+-        }
++        self.bytes.extend_from_slice(&reply.value);
+         Ok(done)
+     }
+ }
+@@ -139,12 +126,11 @@
+         return Ok(transfer.bytes);
+     }
+     let mut names = Vec::new();
+-    let (ids, remainder) = transfer.bytes.as_chunks::<4>();
+-    if !remainder.is_empty() {
+-        return Err("X11 클립보드 형식 목록이 잘렸습니다".into());
+-    }
+-    for &id in ids {
+-        let name = conn.get_atom_name(u32::from_ne_bytes(id))?.reply()?.name;
++    for id in transfer.bytes.chunks_exact(4) {
++        let name = conn
++            .get_atom_name(u32::from_ne_bytes(id.try_into()?))?
++            .reply()?
++            .name;
+         if name.contains(&b'\n')
+             || names.len() + name.len() + 1 > limit
+             || Instant::now() >= deadline
+@@ -202,26 +188,17 @@
+     }
+
+     #[test]
+-    fn single_property_is_complete_without_an_incr_header() {
+-        let mut transfer = Transfer::default();
+-        assert!(transfer.receive(chunk(1, 8, b"text"), 9, 8, 4).unwrap());
+-        assert_eq!(transfer.bytes, b"text");
+-    }
+-
+-    #[test]
+     fn reject_truncated_oversized_and_malformed_replies() {
+         let mut transfer = Transfer::default();
+         let mut partial = chunk(1, 8, b"abc");
+         partial.bytes_after = 1;
+         assert!(transfer.receive(partial, 9, 8, 3).is_err());
+-        assert!(transfer.receive(chunk(9, 32, &[0; 8]), 9, 8, 3).is_err());
+         assert!(
+             !transfer
+                 .receive(chunk(9, 32, &u32::MAX.to_ne_bytes()), 9, 8, 3)
+                 .unwrap()
+         );
+         assert!(!transfer.receive(chunk(1, 8, b"ab"), 9, 8, 3).unwrap());
+-        assert!(transfer.receive(chunk(2, 8, b"c"), 9, 8, 3).is_err());
+         assert!(transfer.receive(chunk(1, 8, b"cd"), 9, 8, 3).is_err());
+         assert!(transfer.receive(chunk(9, 32, &[]), 9, 8, 3).is_err());
+         assert!(transfer.receive(chunk(NONE, 0, &[]), 9, 8, 3).is_err());

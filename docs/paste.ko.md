@@ -10,7 +10,7 @@ Wayland에서는 설치 스크립트가 등록한 Waytoys desktop entry의 KWin 
 
 ## 설치와 시작
 
-검증 환경은 Debian 13.7 / KWin 6.3.6의 Wayland 및 격리된 X11 세션이다. 로그인한 데스크톱 사용자의 터미널에서 저장소 루트를 작업 디렉터리로 사용한다. Rust 빌드 의존성에 더해 실행 시 Wayland는 `wl-clipboard`, X11은 `xclip`, Noto CJK·fontconfig, 설치 시 Python D-Bus와 `kbuildsycoca6`가 필요하다.
+검증 환경은 KWin 6.3.6의 Wayland와 격리된 X11 세션이다. X11 최신 검증은 Debian 13.8에서 진행했다. 로그인한 데스크톱 사용자의 터미널에서 저장소 루트를 작업 디렉터리로 사용한다. Rust 빌드 의존성에 더해 실행 시 Wayland는 `wl-clipboard`, X11은 `xclip`, Noto CJK·fontconfig, 설치 시 Python D-Bus와 `kbuildsycoca6`가 필요하다.
 
 ```bash
 sudo apt-get install wl-clipboard xclip python3-dbus fonts-noto-cjk
@@ -75,7 +75,9 @@ HTML 서식, 파일 목록, primary selection은 기록하지 않는다. 암호 
 
 수집을 켜 둔 상태에서 Meta+Shift+S로 캡처하면 PNG가 기록에 들어온다. 캡처 선택 중에는 기록 창을 열지 않아 포커스를 유지한다. 기록 창 표시 중에는 Zones 드래그를 잠시 멈추고 닫힌 뒤 다시 연결한다.
 
-X11 수집기는 XFixes 소유권 변경 알림을 받고, `xclip`의 TARGETS/INCR 전송으로 내용을 읽는다. 수집 중 소유권이 바뀌면 이전 요청의 결과를 버린다. 텍스트 재복사는 X11의 `UTF8_STRING`으로 제공한다.
+X11 수집기는 XFixes로 소유권 변경을 감지하고 X11의 TARGETS로 제공 형식을 확인한다. [분할 전송(INCR)](experiments/2026-12-27-42.md)은 수집기가 직접 읽는다. 요청한 창과 속성의 데이터만 모으고 마지막 조각을 확인하며, 수집 중 소유권이 바뀌면 이전 요청의 결과를 버린다. 기록 항목을 다시 복사할 때는 `xclip`으로 원래 이미지 형식이나 `UTF8_STRING` 텍스트를 제공한다.
+
+큰 이미지 확인에는 [Qt 앱에서 원본 바이트와 픽셀을 함께 검사](experiments/2026-12-27-46.md)했다. 같은 환경에서 [외부 `xclip -out` 명령이 내용 일부만 반환한 사례](experiments/2026-12-27-41.md)가 있어 그 명령의 종료 코드만으로 복사 성공 여부를 판단하기 어렵다.
 
 기록 창은 Iced 0.14.0·tiny-skia 소프트웨어 렌더링을 사용한다. 한 페이지에 최대 12개를 표시하며 화면에 필요한 축소 이미지만 가져온다. 창을 닫으면 해당 UI 프로세스와 캐시가 종료되고 수집기만 남는다. 실행기를 종료하면 수집기도 종료한다. 마지막으로 선택한 클립보드 데이터를 제공하는 Wayland의 `wl-copy` 또는 X11의 `xclip`은 별도 사용자 scope에서 다음 복사까지 남아 붙여넣기를 유지한다.
 

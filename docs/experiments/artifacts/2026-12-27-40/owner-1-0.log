@@ -1,0 +1,11 @@
+Connected to X server.
+Using selection: XA_CLIPBOARD
+Using image/png.
+Reading /tmp/capture-u4esc2hr/transfer.png...
+Waiting for selection requests, Control-C to quit
+  Waiting for selection request number 1
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  18 (X_ChangeProperty)
+  Resource id in failed request:  0x800001
+  Serial number of failed request:  19
+  Current serial number in output stream:  19

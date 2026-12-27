@@ -1,0 +1,84 @@
+{
+  "image-transfer-full": {
+    "head": "d3fe5eb4042ec94c855a1baa341111d787a3888f",
+    "time": "2026-12-27T18:02:33+0900",
+    "command": [
+      "scripts/test-x11.py",
+      "--xvfb",
+      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
+      "--split-monitors",
+      "--output",
+      ".artifacts/image-transfer-full/integration",
+      "--binaries",
+      "target/release",
+      "--kglobalacceld",
+      "/usr/lib/x86_64-linux-gnu/libexec/kglobalacceld",
+      "--stale-wayland"
+    ],
+    "hashes": {
+      "crates/waytoys-desktop/src/clipboard.rs": "177151eb620822305a3c66ca27efac4f860f973b2d2959e03ddc8cba24b1cfde",
+      "crates/waytoys-runtime/src/main.rs": "5bec44fd6202095f1e8335fb4a4bd281c286aca3891539259b453c09ec79e307",
+      "crates/waytoys-runtime/src/x11.rs": "2881512e0cc38988ea323b7a076a586dd6e0163b0d3d3c6d2d85b042a3b96668",
+      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
+      "crates/waytoys-zones-settings/src/view.rs": "8391648482202a1376177566a5bfc3d8023049867e674821cd371444bf16e7f5",
+      "kwin/x11/zones.js": "8f7bf44f557f176badb1bb151ea778ab1bf4579e9db5049e5dfe1a032eeac92b",
+      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
+      "scripts/paste-probe.cpp": "7eb4d8c56893dd951bb8adcc1381a6f981cab1ae0f17cccc86d1e7d31c3f6f63",
+      "scripts/test-x11.py": "b18eba2d8d04377ae862400d9e911144acc731456eb6d20c2fe0e29f336bac66"
+    },
+    "results": {
+      "meta_v_toggle": true,
+      "capture_auto_saved_by_default": true,
+      "qt_text_insertion": true,
+      "capture_custom_folder": true,
+      "capture_opt_out": true,
+      "image_transfers": {
+        "image/png": {
+          "bytes": 4726310,
+          "sha256": "e333c5337f6588ad23985a4fd2d1862d278376df01606f314e995b69b42e86e4",
+          "direct": {
+            "height": 1024,
+            "kind": "image",
+            "sha256": "eade12615e27113018aacd572a0cc871fc0646a9b4efdbc6c4387d3fd55bab14",
+            "width": 1536
+          },
+          "picker": {
+            "height": 1024,
+            "kind": "image",
+            "sha256": "eade12615e27113018aacd572a0cc871fc0646a9b4efdbc6c4387d3fd55bab14",
+            "width": 1536
+          },
+          "encoded": {
+            "bytes": 4726310,
+            "kind": "encoded",
+            "mime": "image/png",
+            "sha256": "e333c5337f6588ad23985a4fd2d1862d278376df01606f314e995b69b42e86e4"
+          }
+        },
+        "image/jpeg": {
+          "bytes": 945734,
+          "sha256": "bec14cf937a7c7d99849c09e2dec5570282d23f24774bfa3ab9887ab68712e26",
+          "direct": {
+            "height": 1024,
+            "kind": "image",
+            "sha256": "06e677ee7da90a894d86a976dacf41c97157969680bc74e7c1645eca0ae8eb5f",
+            "width": 1536
+          },
+          "picker": {
+            "height": 1024,
+            "kind": "image",
+            "sha256": "06e677ee7da90a894d86a976dacf41c97157969680bc74e7c1645eca0ae8eb5f",
+            "width": 1536
+          },
+          "encoded": {
+            "bytes": 945734,
+            "kind": "encoded",
+            "mime": "image/jpeg",
+            "sha256": "bec14cf937a7c7d99849c09e2dec5570282d23f24774bfa3ab9887ab68712e26"
+          }
+        }
+      },
+      "passed": true
+    }
+  }
+}

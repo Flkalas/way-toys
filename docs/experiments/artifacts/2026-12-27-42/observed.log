@@ -1,0 +1,8 @@
+owner-0-0 bytes 4726310 received False time 0.241 owner status 1 error None
+owner-0-1 bytes 4721661 received False time 0.238 owner status 1 error None
+owner-0-2 bytes 4717040 received False time 0.239 owner status 1 error None
+owner-0-3 bytes 4712431 received False time 0.237 owner status 1 error None
+owner-1-0 bytes 4726310 received True time 0.19 owner status None error None
+owner-1-1 bytes 4721661 received True time 0.195 owner status None error None
+owner-1-2 bytes 4717040 received True time 0.197 owner status None error None
+owner-1-3 bytes 4712431 received True time 0.2 owner status None error None

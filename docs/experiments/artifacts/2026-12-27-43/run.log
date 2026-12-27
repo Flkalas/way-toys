@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 1066, in <module>
+    main()
+    ~~~~^^
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 1041, in main
+    assert run('xclip', '-selection', 'clipboard', '-out', '-target', mime).stdout == data
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

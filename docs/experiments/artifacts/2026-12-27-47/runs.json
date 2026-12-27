@@ -1,0 +1,224 @@
+{
+  "native-debug-final": {
+    "head": "d3fe5eb4042ec94c855a1baa341111d787a3888f",
+    "time": "2026-12-27T18:05:07+0900",
+    "command": [
+      "scripts/test-x11.py",
+      "--xvfb",
+      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
+      "--split-monitors",
+      "--output",
+      ".artifacts/native-debug-final/integration",
+      "--binaries",
+      "target/debug"
+    ],
+    "hashes": {
+      "crates/waytoys-capture/src/x11.rs": "ba0c4256a72d58211200be31aaf3654544f429638c5bd5570a58fdfd3820c72b",
+      "crates/waytoys-desktop/src/clipboard.rs": "ff0a0d45052f199135b7e4efbab25f639f0985e80281e89db5ea767dd53d6dd2",
+      "crates/waytoys-paste/src/x11.rs": "f06e6dabe15642b7624feecfcc68850fc7e82961c560038a9d27bc3716764724",
+      "crates/waytoys-runtime/src/main.rs": "5bec44fd6202095f1e8335fb4a4bd281c286aca3891539259b453c09ec79e307",
+      "crates/waytoys-runtime/src/x11.rs": "2881512e0cc38988ea323b7a076a586dd6e0163b0d3d3c6d2d85b042a3b96668",
+      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
+      "crates/waytoys-zones-editor/src/x11.rs": "e12b1a84c5a28b8c1b4adc5b366044dfe9a60769fcd280405cca2e9ede35067f",
+      "crates/waytoys-zones-settings/src/view.rs": "8391648482202a1376177566a5bfc3d8023049867e674821cd371444bf16e7f5",
+      "kwin/x11/zones.js": "8f7bf44f557f176badb1bb151ea778ab1bf4579e9db5049e5dfe1a032eeac92b",
+      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
+      "scripts/paste-probe.cpp": "7eb4d8c56893dd951bb8adcc1381a6f981cab1ae0f17cccc86d1e7d31c3f6f63",
+      "scripts/test-x11.py": "b18eba2d8d04377ae862400d9e911144acc731456eb6d20c2fe0e29f336bac66",
+      "scripts/waytoys_shortcuts.py": "8d96f31c3b6dba463924bd9d790311b3b50b4fdece86a517838ae1b49d28ac41"
+    },
+    "results": {
+      "split_editor": {
+        "cancelled_divider": [
+          3333,
+          3333,
+          3334
+        ],
+        "saved_divider": [
+          4333,
+          2333,
+          3334
+        ],
+        "switch_discard": true,
+        "keyboard_split": 4,
+        "keyboard_merge": 3,
+        "read_only_preview": true,
+        "removed_output_save": {
+          "exit": 1,
+          "written": false
+        },
+        "removed_output_unchanged": true
+      },
+      "zones_snap": [
+        861,
+        16,
+        403,
+        688
+      ],
+      "panel_snap": {
+        "actual": [
+          861,
+          64,
+          403,
+          640
+        ],
+        "expected": [
+          861,
+          64,
+          403,
+          640
+        ]
+      },
+      "panel_moved_during_drag": [
+        630,
+        16,
+        602,
+        688
+      ],
+      "ctrl_combined": {
+        "expected": [
+          434,
+          16,
+          830,
+          688
+        ],
+        "immediate": [
+          434,
+          16,
+          830,
+          688
+        ],
+        "queued": [
+          434,
+          16,
+          830,
+          688
+        ],
+        "release_ctrl_first": [
+          434,
+          16,
+          411,
+          688
+        ]
+      },
+      "opacity": {
+        "initial": 0.8,
+        "drag": 0.4,
+        "release_shift": 0.8,
+        "press_shift_again": 0.4,
+        "escape": 0.8,
+        "drop": 0.8,
+        "before_pause": 0.4,
+        "unresponsive": 0.8,
+        "resumed": 0.4,
+        "disabled": 0.8,
+        "before_external": 0.4,
+        "external_after_escape": 0.65,
+        "released_before_external": 0.8,
+        "external_after_disable": 0.4,
+        "preference_off": 0.8,
+        "excluded": 0.8,
+        "before_lock": 0.4,
+        "locked": 0.8,
+        "before_quit": 0.4,
+        "quit": 0.8
+      },
+      "sensitive_excluded": true,
+      "x11_settings": true,
+      "capture_auto_saved_by_default": true,
+      "capture_size": [
+        300,
+        200
+      ],
+      "capture_cancel_preserves_clipboard": true,
+      "capture_check": "captured output=screen x11=0,0 1280x720",
+      "capture_cancel_right-click": true,
+      "capture_cancel_lock": true,
+      "capture_cancel_terminate": true,
+      "picker_text_paste": {
+        "bytes": 52,
+        "kind": "text",
+        "sha256": "2f6aeeb1c5eadfc5cbefc37f33c6d97b581ae4c07b5af3231c49a0c1220dadcf"
+      },
+      "picker_image_paste": {
+        "height": 200,
+        "kind": "image",
+        "sha256": "f5a00880461bdda75b5b5262b4bb38e71a5dcf94a534ad008e32a8413ac7bb87",
+        "width": 300
+      },
+      "modifier_and_escape_skip_paste": true,
+      "qt_text_insertion": true,
+      "closed_target_skips_paste": true,
+      "lock_state_fixture": true,
+      "clipboard_survives_runtime_exit": true,
+      "pinned_after_restart": true,
+      "capture_output_removed": true,
+      "cross_monitor_capture": true,
+      "capture_custom_folder": true,
+      "capture_opt_out": true,
+      "cross_monitor_drop": {
+        "expected": [
+          1074,
+          16,
+          190,
+          688
+        ],
+        "actual": [
+          1074,
+          16,
+          190,
+          688
+        ]
+      },
+      "overlay_selection": "selection output=1 x=100 y=90 width=260 height=330",
+      "overlay_topology_cancel": true,
+      "image_transfers": {
+        "image/png": {
+          "bytes": 4726310,
+          "sha256": "e333c5337f6588ad23985a4fd2d1862d278376df01606f314e995b69b42e86e4",
+          "direct": {
+            "height": 1024,
+            "kind": "image",
+            "sha256": "eade12615e27113018aacd572a0cc871fc0646a9b4efdbc6c4387d3fd55bab14",
+            "width": 1536
+          },
+          "picker": {
+            "height": 1024,
+            "kind": "image",
+            "sha256": "eade12615e27113018aacd572a0cc871fc0646a9b4efdbc6c4387d3fd55bab14",
+            "width": 1536
+          },
+          "encoded": {
+            "bytes": 4726310,
+            "kind": "encoded",
+            "mime": "image/png",
+            "sha256": "e333c5337f6588ad23985a4fd2d1862d278376df01606f314e995b69b42e86e4"
+          }
+        },
+        "image/jpeg": {
+          "bytes": 945734,
+          "sha256": "bec14cf937a7c7d99849c09e2dec5570282d23f24774bfa3ab9887ab68712e26",
+          "direct": {
+            "height": 1024,
+            "kind": "image",
+            "sha256": "06e677ee7da90a894d86a976dacf41c97157969680bc74e7c1645eca0ae8eb5f",
+            "width": 1536
+          },
+          "picker": {
+            "height": 1024,
+            "kind": "image",
+            "sha256": "06e677ee7da90a894d86a976dacf41c97157969680bc74e7c1645eca0ae8eb5f",
+            "width": 1536
+          },
+          "encoded": {
+            "bytes": 945734,
+            "kind": "encoded",
+            "mime": "image/jpeg",
+            "sha256": "bec14cf937a7c7d99849c09e2dec5570282d23f24774bfa3ab9887ab68712e26"
+          }
+        }
+      },
+      "passed": true
+    }
+  }
+}

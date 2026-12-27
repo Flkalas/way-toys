@@ -1,0 +1,14 @@
+    Checking waytoys-desktop v0.1.0 (/home/mark/Sources/way-toys-x11/crates/waytoys-desktop)
+error: using `chunks_exact` with a constant chunk size
+   --> crates/waytoys-desktop/src/clipboard.rs:129:30
+    |
+129 |     for id in transfer.bytes.chunks_exact(4) {
+    |                              ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+    = note: `-D clippy::chunks-exact-to-as-chunks` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::chunks_exact_to_as_chunks)]`
+
+error: could not compile `waytoys-desktop` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `waytoys-desktop` (lib test) due to 1 previous error

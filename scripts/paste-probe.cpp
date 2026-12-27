@@ -1,4 +1,4 @@
-// Test-only Wayland producer/consumer; all clipboard contents are fixed fixtures.
+// Test-only Qt producer/consumer; all clipboard contents are fixed fixtures.
 #include <QApplication>
 #include <QClipboard>
 #include <QCryptographicHash>
@@ -54,6 +54,15 @@ public:
             clipboard->setImage(image);return true;
         }
         if(key->key()==Qt::Key_3){auto* mime=new QMimeData;mime->setText("DO_NOT_SAVE_TEST_SECRET_27");mime->setData("x-kde-passwordManagerHint","secret");clipboard->setMimeData(mime);return true;}
+        if (key->key() == Qt::Key_4 || key->key() == Qt::Key_5) {
+            // Request the original MIME representation as well as checking
+            // the decoded image delivered by a real Ctrl+V.
+            const auto mime = key->key() == Qt::Key_4 ? QStringLiteral("image/png") : QStringLiteral("image/jpeg");
+            const auto encoded = clipboard->mimeData()->data(mime);
+            const auto hash = QCryptographicHash::hash(encoded, QCryptographicHash::Sha256).toHex();
+            record({{"kind", "encoded"}, {"mime", mime}, {"bytes", encoded.size()}, {"sha256", QString(hash)}});
+            return true;
+        }
         if(key->key()==Qt::Key_V && !insertText){
             if(clipboard->mimeData()->hasImage()){
                 auto image=clipboard->image().convertToFormat(QImage::Format_RGBA8888);

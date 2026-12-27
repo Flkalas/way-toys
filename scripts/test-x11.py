@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import random
 import shlex
 import shutil
 import signal
@@ -1006,6 +1007,47 @@ exec {shlex.quote(real_systemd)} "$@"
                     resizing.wait(timeout=4)
                     results['overlay_resize'] = True
             wait_for(lambda: runtime()['ready'])
+            # Exercise large X11 selections in each direction. Compare Qt's
+            # decoded pixels as well as the exact encoded clipboard contents.
+            transfers = results['image_transfers'] = {}
+            dbus('org.waytoys.Paste1', '/Paste', 'org.waytoys.Paste1.Pin', str(text_id), 'false')
+            size = (1536, 1024)
+            source = Image.frombytes('RGB', size, random.Random(27).randbytes(size[0]*size[1]*3))
+            for kind in ('png', 'jpeg'):
+                mime = 'image/'+kind
+                encoded = out/('transfer.'+kind)
+                source.save(encoded)
+                data = encoded.read_bytes()
+                transfer = transfers[mime] = {'bytes':len(data), 'sha256':hashlib.sha256(data).hexdigest()}
+                start('owner-'+kind, 'xclip', '-verbose', '-in', '-selection', 'clipboard',
+                      '-target', mime, encoded)
+                item = wait_for(lambda: next((e for e in history()['entries']
+                                              if e['mime'] == mime and (e['width'], e['height']) == size), None))
+                assert item['size'] == len(data), item
+                index = len(pastes())
+                keys('WaytoysPasteProbe', 'ctrl+v')
+                wait_for(lambda: len(pastes()) > index)
+                direct = transfer['direct'] = pastes()[index]
+                assert direct['kind'] == 'image' and (direct['width'], direct['height']) == size, direct
+                if kind == 'png':
+                    assert direct['sha256'] == hashlib.sha256(source.convert('RGBA').tobytes()).hexdigest()
+                # Ensure selection must restore the image from history.
+                dbus('org.waytoys.Paste1', '/Paste', 'org.waytoys.Paste1.Pin', str(item['id']), 'true')
+                dbus('org.waytoys.Paste1', '/Paste', 'org.waytoys.Paste1.Copy', str(text_id))
+                assert run('xclip', '-selection', 'clipboard', '-out', '-target', 'UTF8_STRING').stdout == expected_text
+                open_picker()
+                run('xdotool', 'key', 'Return')
+                wait_for(picker_closed)
+                wait_for(lambda: len(pastes()) >= index + 2)
+                transfer['picker'] = pastes()[index+1]
+                assert pastes()[index:] == [direct, direct], transfer
+                keys('WaytoysPasteProbe', 'ctrl+4' if kind == 'png' else 'ctrl+5')
+                wait_for(lambda: len(pastes()) >= index + 3)
+                transfer['encoded'] = pastes()[index+2]
+                assert transfer['encoded'] == {'kind':'encoded','mime':mime,
+                                               'bytes':len(data),'sha256':transfer['sha256']}, transfer
+                dbus('org.waytoys.Paste1', '/Paste', 'org.waytoys.Paste1.Pin', str(item['id']), 'false')
+                wait_for(lambda: runtime()['ready'])
             results['final_runtime'] = runtime()
             results['passed'] = True
             print('X11 integration passed')

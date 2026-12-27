@@ -1,0 +1,8 @@
+owner-0-0 bytes 4726310 received True time 0.601 owner status None error None
+owner-0-1 bytes 4721661 received False time 0.556 owner status 1 error None
+owner-0-2 bytes 4717040 received False time 0.573 owner status None error None
+owner-0-3 bytes 4712431 received False time 0.557 owner status 1 error None
+owner-1-0 bytes 4726310 received False time 5.45 owner status None error 기록하지 못했습니다: unexpected end of file
+owner-1-1 bytes 4721661 received False time 0.52 owner status 1 error 기록하지 못했습니다: unexpected end of file
+owner-1-2 bytes 4717040 received False time 0.643 owner status 1 error 기록하지 못했습니다: unexpected end of file
+owner-1-3 bytes 4712431 received True time 0.641 owner status None error None

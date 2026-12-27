@@ -529,7 +529,7 @@ impl Runtime {
         }
         let input: x11::Input = serde_json::from_str(value).map_err(|e| e.to_string())?;
         let mut event = input.event;
-        if event.epoch != bridge.epoch {
+        if event.epoch != bridge.epoch || !self.drag.accepts(&event) {
             return Ok("{}".into());
         }
         let excluded = self
@@ -548,6 +548,15 @@ impl Runtime {
         if excluded {
             event.shift = false;
         }
+        // Use KWin's current desktop on every drag, including the final
+        // drop. Only rebuild the layouts when a panel or screen changed.
+        let screens_changed = bridge.screens != input.screens;
+        if screens_changed {
+            bridge.screens = input.screens;
+            self.layouts = zones::load_layouts(&self.paths.zones, &bridge.outputs()?)?;
+            self.drag
+                .refresh(&self.layouts, &self.preferences.preferences)?;
+        }
         event.output = self
             .layouts
             .values()
@@ -565,16 +574,21 @@ impl Runtime {
             self.show();
             return Ok("{}".into());
         }
+        let area = self
+            .layouts
+            .get(&event.output)
+            .map(|l| l.output.zone_area());
         let changed = self
             .drag
             .update(event, &self.layouts, &self.preferences.preferences)?;
         if let Some(target) = self.drag.target(&self.layouts)? {
-            let reply = serde_json::to_string(&target).map_err(|e| e.to_string())?;
+            let mut reply = serde_json::json!(target);
+            reply["workArea"] = serde_json::json!(area);
             self.drag.clear();
             self.show();
-            return Ok(reply);
+            return Ok(reply.to_string());
         }
-        if changed {
+        if changed || screens_changed {
             self.show();
         }
         Ok("{}".into())

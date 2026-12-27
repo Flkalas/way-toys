@@ -2,11 +2,12 @@
 """Exercise real X11 frontends on a private Xvfb/KWin/D-Bus desktop.
 
 Requires Xvfb, kwin_x11, xauth, xclip, xdotool, xrandr, qdbus6, Python
-dbus/gi/Pillow and built workspace binaries. No host shortcuts are changed.
+dbus/gi/Pillow/Xlib and built workspace binaries. No host shortcuts are changed.
 The screen-lock service is a fixture; this does not test the real lock screen.
 Clipboard scopes use the caller's systemd user manager with the isolated DISPLAY.
 """
 import argparse
+from contextlib import closing
 import hashlib
 import json
 import os
@@ -16,6 +17,10 @@ import subprocess
 import sys
 import tempfile
 import time
+from unittest.mock import patch
+
+from Xlib import X, Xatom, Xutil, display
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,9 +40,11 @@ def wait_for(check, timeout=10):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--xvfb', default='Xvfb')
+    parser.add_argument('--binaries', type=Path, default=ROOT/'target/debug', help='Directory of workspace binaries')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--split-monitors', action='store_true', help='Also exercise two synthetic XRandR monitors')
     args = parser.parse_args()
+    binaries = args.binaries.resolve()
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     processes = []
@@ -121,16 +128,16 @@ def main():
             start('lock-fixture', '/usr/bin/python3', ROOT/'scripts/x11-session-fixture.py')
             start('kwin', 'kwin_x11', '--replace')
             wait_for(lambda: dbus('org.kde.KWin', '/KWin', 'org.kde.KWin.supportInformation'))
-            runtime_process = start('runtime', ROOT/'target/debug/waytoys', '--background', '--app-config-dir', work/'app', '--config-dir', work/'zones')
+            runtime_process = start('runtime', binaries/'waytoys', '--background', '--app-config-dir', work/'app', '--config-dir', work/'zones')
             wait_for(lambda: runtime())
             result = runtime('SetZonesEnabled', 'true')
             assert result['ready'], result
             results['runtime_ready'] = True
-            outputs = json.loads(run(ROOT/'target/debug/waytoys-zones-editor', '--list-outputs', '--json').stdout)
+            outputs = json.loads(run(binaries/'waytoys-zones-editor', '--list-outputs', '--json').stdout)
             assert outputs[0]['logical_size'] == [1280,720], outputs
             results['outputs'] = outputs
 
-            editor = start('editor', ROOT/'target/debug/waytoys-zones-editor', '--config-dir', work/'zones')
+            editor = start('editor', binaries/'waytoys-zones-editor', '--config-dir', work/'zones')
             wait_for(lambda: window('waytoys-zones-editor'))
             run('xdotool', 'mousemove', '200', '250', 'click', '1')
             time.sleep(.2)
@@ -142,13 +149,17 @@ def main():
 
             start('capture-probe', ROOT/'target/capture-probe')
             wait_for(lambda: window('WaytoysCaptureProbe'))
-            def geometry(place=None):
+            def probe(place=None, opacity=None):
                 command = ['/usr/bin/python3', ROOT/'scripts/kwin-window-probe.py', '--caption', 'WaytoysCaptureProbe']
                 if place:
                     command += ['--place', *place]
-                return json.loads(run(*command).stdout)['windows'][0]['geometry']
+                if opacity is not None:
+                    command += ['--opacity', opacity]
+                return json.loads(run(*command).stdout)['windows'][0]
+            def geometry(place=None):
+                return probe(place)['geometry']
             layout_path = next((work/'zones/outputs').glob('*.json'))
-            preview = json.loads(run(ROOT/'target/debug/waytoys-zones', 'preview', layout_path, '0', '1280', '720').stdout)
+            preview = json.loads(run(binaries/'waytoys-zones', 'preview', layout_path, '0', '1280', '720').stdout)
             target = preview['zones'][-1]['rect']
             tx,ty = target['x']+target['width']//2,target['y']+target['height']//2
             geometry([300,150,500,320])
@@ -177,13 +188,89 @@ def main():
             assert cancelled == origin, (cancelled,origin)
             results['zones_escape'] = True
 
+            # A real X11 dock reserves a work area. Check the independently
+            # calculated CLI layout, and an oversized client at the right edge.
+            with patch.dict(os.environ, env), closing(display.Display(env['DISPLAY'])) as server:
+                root = server.screen().root
+                panel = root.create_window(0, 0, 1280, 48, 0, X.CopyFromParent, background_pixel=0x333333)
+                panel.set_wm_name('WaytoysPanelProbe')
+                panel.set_wm_class('panel-probe', 'PanelProbe')
+                panel.set_wm_normal_hints(flags=Xutil.USPosition)
+                atom = server.intern_atom
+                panel.change_property(atom('_NET_WM_WINDOW_TYPE'), Xatom.ATOM, 32,
+                                      [atom('_NET_WM_WINDOW_TYPE_DOCK')])
+                panel.change_property(atom('_NET_WM_STRUT_PARTIAL'), Xatom.CARDINAL, 32,
+                                      [0, 0, 48, 0, 0, 0, 0, 0, 0, 1279, 0, 0])
+                panel.map()
+                server.sync()
+                wait_for(lambda: probe()['workArea'] == [0, 48, 1280, 672])
+                panel.configure(x=0, y=0)
+                server.sync()
+                wait_for(lambda: root.translate_coords(panel, 0, 0).y == 0)
+                results['kwin_work_area'] = probe()['workArea']
+                zones = json.loads(run(binaries/'waytoys-zones', 'preview', layout_path, '0', '1280', '672').stdout)
+                rect = zones['zones'][-1]['rect']
+                expected = [rect['x'], rect['y'] + 48, rect['width'], rect['height']]
+
+                def begin_drag():
+                    geometry([300, 150, 620, 320])
+                    run('xdotool', 'mousemove', '400', '165', 'mousedown', '1')
+                    time.sleep(.1)
+                    run('xdotool', 'mousemove', '420', '185', 'keydown', 'Shift_L', 'mousemove', str(tx), str(ty))
+                    time.sleep(.35)
+
+                def drop():
+                    run('xdotool', 'mouseup', '1', 'keyup', 'Shift_L')
+                    time.sleep(.3)
+                    return geometry()
+
+                begin_drag()
+                def preview_visible():
+                    screenshot('panel-drag')
+                    with Image.open(out/'panel-drag.png') as image:
+                        # Window 1 has a white top border below the panel.
+                        return (image.getpixel((60, 24)) == (51, 51, 51)
+                                and image.getpixel((60, expected[1])) == (255, 255, 255))
+                wait_for(preview_visible, timeout=4)
+                actual = drop()
+                results['panel_snap'] = {'actual':actual, 'expected':expected}
+                assert actual == expected, (actual, expected)
+
+                client = server.create_resource_object('window', int(window('WaytoysCaptureProbe')))
+                hints = client.get_wm_normal_hints()
+                client.set_wm_normal_hints(flags=Xutil.PMinSize, min_width=600, min_height=120)
+                server.sync()
+                begin_drag()
+                wide = drop()
+                results['panel_oversized'] = wide
+                assert wide[2] >= 600 and wide[0]+wide[2] == 1280 and wide[1] == expected[1], wide
+                # Move the reservation during the drag. The expanded frame
+                # must end at the new edge, including its decoration.
+                begin_drag()
+                panel.configure(x=1232, y=0, width=48, height=720)
+                panel.change_property(atom('_NET_WM_STRUT_PARTIAL'), Xatom.CARDINAL, 32,
+                                      [0, 48, 0, 0, 0, 0, 0, 719, 0, 0, 0, 0])
+                server.sync()
+                wait_for(lambda: probe()['workArea'] == [0, 0, 1232, 720])
+                moved = drop()
+                results['panel_moved_during_drag'] = moved
+                assert moved[0]+moved[2] == 1232 and moved[1:] == [16, wide[2], 688], moved
+                client.set_wm_normal_hints(hints)
+                panel.destroy()
+                server.sync()
+                wait_for(lambda: probe()['workArea'] == [0, 0, 1280, 720])
+                begin_drag()
+                restored = drop()
+                assert restored == results['zones_snap'], restored
+                results['panel_removed'] = restored
+
             start('paste-probe', ROOT/'target/paste-probe', out/'pasted.jsonl')
             wait_for(lambda: window('WaytoysPasteProbe'))
             runtime('SetPasteEnabled', 'true')
             wait_for(lambda: runtime()['paste_ready'])
             keys('WaytoysPasteProbe', 'ctrl+1')
             def history():
-                return json.loads(run(ROOT/'target/debug/waytoys-paste', '--status').stdout)['listing']
+                return json.loads(run(binaries/'waytoys-paste', '--status').stdout)['listing']
             wait_for(lambda: history().get('entries'))
             results['text_history'] = history()
             keys('WaytoysPasteProbe', 'ctrl+2')
@@ -194,7 +281,7 @@ def main():
             assert len(history()['entries']) == before
             results['sensitive_excluded'] = True
 
-            start('settings', ROOT/'target/debug/waytoys-settings', '--app-config-dir', work/'app', '--config-dir', work/'zones')
+            start('settings', binaries/'waytoys-settings', '--app-config-dir', work/'app', '--config-dir', work/'zones')
             wait_for(lambda: window('Waytoys'))
             screenshot('settings')
             dbus('org.waytoys.Settings1', '/Settings', 'org.waytoys.Settings1.Close', '')
@@ -202,7 +289,7 @@ def main():
             time.sleep(.4)
             screenshot('capture-before')
 
-            capture = start('capture', ROOT/'target/debug/waytoys-capture')
+            capture = start('capture', binaries/'waytoys-capture')
             wait_for(lambda: window('waytoys-capture'))
             run('xdotool', 'mousemove', '150', '150', 'mousedown', '1', 'mousemove', '450', '350')
             time.sleep(.2)
@@ -211,7 +298,6 @@ def main():
             assert capture.wait(timeout=8) == 0
             png = run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
             (out/'captured.png').write_bytes(png)
-            from PIL import Image
             with Image.open(out/'captured.png') as im:
                 assert im.size == (300,200), im.size
                 results['capture_size'] = list(im.size)
@@ -223,7 +309,7 @@ def main():
             with Image.open(out/'captured.png') as im:
                 assert pasted['sha256'] == hashlib.sha256(im.convert('RGBA').tobytes()).hexdigest()
             results['qt_image_paste'] = pasted
-            cancel = start('capture-cancel', ROOT/'target/debug/waytoys-capture')
+            cancel = start('capture-cancel', binaries/'waytoys-capture')
             wait_for(lambda: window('waytoys-capture'))
             run('xdotool', 'key', 'Escape')
             assert cancel.wait(timeout=5) == 0
@@ -321,7 +407,7 @@ def main():
             assert runtime_process.wait(timeout=6) == 0
             assert png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
             results['clipboard_survives_runtime_exit'] = True
-            start('runtime-restart', ROOT/'target/debug/waytoys', '--background', '--app-config-dir', work/'app', '--config-dir', work/'zones')
+            start('runtime-restart', binaries/'waytoys', '--background', '--app-config-dir', work/'app', '--config-dir', work/'zones')
             wait_for(lambda: runtime()['ready'] and runtime()['paste_ready'])
             assert history()['pinned'] == 1
             results['pinned_after_restart'] = True
@@ -329,13 +415,13 @@ def main():
             if args.split_monitors:
                 run('xrandr', '--setmonitor', 'X11-left', '640/200x720/220+0+0', 'screen')
                 run('xrandr', '--setmonitor', 'X11-right', '640/200x720/220+640+0', 'none')
-                outputs = json.loads(run(ROOT/'target/debug/waytoys-zones-editor', '--list-outputs', '--json').stdout)
+                outputs = json.loads(run(binaries/'waytoys-zones-editor', '--list-outputs', '--json').stdout)
                 assert len(outputs) == 2, outputs
                 results['split_outputs'] = outputs
                 geometry([400,100,500,320])
                 time.sleep(.3)
                 screenshot('split-before')
-                capture = start('capture-split', ROOT/'target/debug/waytoys-capture')
+                capture = start('capture-split', binaries/'waytoys-capture')
                 wait_for(lambda: window('waytoys-capture'))
                 run('xdotool', 'mousemove', '600', '150', 'mousedown', '1', 'mousemove', '800', '300', 'mouseup', '1')
                 assert capture.wait(timeout=8) == 0

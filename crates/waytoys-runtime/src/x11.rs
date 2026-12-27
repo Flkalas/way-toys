@@ -22,6 +22,7 @@ pub struct Bridge {
     connection: Connection,
     pub epoch: String,
     pub owner: String,
+    pub screens: Vec<zones::Output>,
     keys: BTreeMap<u32, u32>,
     input: InputState,
     _file: tempfile::NamedTempFile,
@@ -33,7 +34,24 @@ pub struct Input {
     pub app: String,
     #[serde(rename = "desktopFile")]
     pub desktop_file: String,
+    pub screens: Vec<zones::Output>,
 }
+
+/// Keep RandR names as layout keys. A KWin screen can contain multiple
+/// RandR monitors, so intersect its usable area with this monitor only.
+fn work_area([x, y, w, h]: [i32; 4], screens: &[zones::Output]) -> Option<[i32; 4]> {
+    let screen = screens.iter().find(|screen| {
+        let [sx, sy, sw, sh] = screen.geometry;
+        x >= sx && y >= sy && x + w <= sx + sw && y + h <= sy + sh
+    })?;
+    let [ax, ay, aw, ah] = screen.zone_area();
+    let left = ax.max(x);
+    let top = ay.max(y);
+    let right = (ax + aw).min(x + w);
+    let bottom = (ay + ah).min(y + h);
+    (right > left && bottom > top).then_some([left, top, right - left, bottom - top])
+}
+
 impl Bridge {
     pub fn start(connection: &Connection) -> Result<Self, String> {
         let create = (|| -> Result<Self, Box<dyn std::error::Error>> {
@@ -119,6 +137,7 @@ impl Bridge {
                 connection: connection.clone(),
                 epoch,
                 owner,
+                screens: vec![],
                 keys,
                 input,
                 _file: file,
@@ -133,15 +152,18 @@ impl Bridge {
             .map(|outputs| {
                 outputs
                     .into_iter()
-                    .map(|o| zones::Output {
-                        name: o.name,
-                        geometry: [
+                    .map(|o| {
+                        let geometry = [
                             i32::from(o.x),
                             i32::from(o.y),
                             i32::from(o.width),
                             i32::from(o.height),
-                        ],
-                        work_area: None,
+                        ];
+                        zones::Output {
+                            name: o.name,
+                            geometry,
+                            work_area: work_area(geometry, &self.screens),
+                        }
                     })
                     .collect()
             })
@@ -259,7 +281,37 @@ impl Drop for Bridge {
 
 #[cfg(test)]
 mod tests {
-    use super::InputState;
+    use super::{InputState, work_area, zones};
+
+    #[test]
+    fn work_areas_follow_geometry_and_clip_to_split_monitors() {
+        let screens = [
+            zones::Output {
+                name: "DP-1".into(),
+                geometry: [1000, 50, 800, 600],
+                work_area: Some([1040, 50, 760, 600]),
+            },
+            zones::Output {
+                name: "HDMI-1".into(),
+                geometry: [0, 0, 1000, 700],
+                work_area: Some([0, 48, 1000, 652]),
+            },
+        ];
+        assert_eq!(
+            work_area([0, 0, 1000, 700], &screens),
+            Some([0, 48, 1000, 652])
+        );
+        assert_eq!(
+            work_area([1000, 50, 400, 600], &screens),
+            Some([1040, 50, 360, 600])
+        );
+        assert_eq!(
+            work_area([1400, 50, 400, 600], &screens),
+            Some([1400, 50, 400, 600])
+        );
+        assert_eq!(work_area([1800, 0, 800, 600], &screens), None);
+        assert_eq!(work_area([1000, 50, 800, 600], &[]), None);
+    }
     #[test]
     fn escape_is_retained_after_release_and_reset_for_the_next_drag() {
         let mut state = InputState::default();

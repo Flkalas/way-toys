@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 432, in <module>
+    main()
+    ~~~~^^
+  File "/home/mark/Sources/way-toys-x11/scripts/test-x11.py", line 226, in main
+    assert actual == expected, (actual, expected)
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: ([861, 16, 403, 688], [861, 64, 403, 640])

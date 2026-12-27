@@ -142,6 +142,10 @@ pub struct Drag {
     closed: u64,
 }
 impl Drag {
+    pub fn accepts(&self, event: &Event) -> bool {
+        event.id > self.closed && (event.id, event.sequence) > self.last
+    }
+
     pub fn cancel(&mut self, event: &Event) -> bool {
         if (event.id, event.sequence) <= self.last {
             return false;
@@ -163,7 +167,7 @@ impl Drag {
         layouts: &BTreeMap<String, Layout>,
         p: &ZonesPreferences,
     ) -> Result<bool, String> {
-        if event.id <= self.closed || (event.id, event.sequence) <= self.last {
+        if !self.accepts(&event) {
             return Ok(false);
         }
         self.last = (event.id, event.sequence);

@@ -43,7 +43,8 @@ for (const w of workspace.windowList()) {
  if (APP !== null && w.resourceClass !== APP) continue;
  PREPARE
  let r=w.frameGeometry;
- report.push({id:String(w.internalId),caption:w.caption,app:w.resourceClass,geometry:[r.x,r.y,r.width,r.height],opacity:w.opacity,move:w.move,resize:w.resize,minimized:w.minimized});
+ let a=workspace.clientArea(KWin.MaximizeArea, w.output, workspace.currentDesktop);
+ report.push({workArea:[a.x,a.y,a.width,a.height],id:String(w.internalId),caption:w.caption,app:w.resourceClass,geometry:[r.x,r.y,r.width,r.height],opacity:w.opacity,move:w.move,resize:w.resize,minimized:w.minimized});
 }
 callDBus('org.waytoys.TestProbe','/Probe','org.waytoys.TestProbe','Report',JSON.stringify({pointer:workspace.cursorPos,windows:report}));
 '''.replace('CAPTION', json.dumps(args.caption)).replace('APP', json.dumps(args.app)).replace('PREPARE', prepare)

@@ -6,6 +6,17 @@ let busy = false;
 let timer = new QTimer();
 timer.interval = 32;
 
+function screenAreas(screen) {
+    const g = screen.geometry;
+    const a = workspace.clientArea(KWin.MaximizeArea, screen, workspace.currentDesktop);
+    const x = Math.ceil(a.x), y = Math.ceil(a.y);
+    return {
+        name: screen.name,
+        geometry: [g.x, g.y, g.width, g.height],
+        workArea: [x, y, Math.floor(a.x + a.width) - x, Math.floor(a.y + a.height) - y]
+    };
+}
+
 function request(kind, current) {
     if (!current || (busy && kind === "update")) return;
     const window = current.window;
@@ -14,7 +25,7 @@ function request(kind, current) {
     const sent = Date.now();
     const value = {epoch: epoch, id: current.id, sequence: sequence, kind: kind,
         position: [pointer.x, pointer.y], app: String(window.resourceClass),
-        desktopFile: String(window.desktopFileName)};
+        desktopFile: String(window.desktopFileName), screens: workspace.screens.map(screenAreas)};
     busy = true;
     callDBus("org.waytoys.Runtime1", "/Waytoys", "org.waytoys.Runtime1", "X11Event", JSON.stringify(value), function (raw) {
         busy = false;
@@ -34,16 +45,16 @@ function request(kind, current) {
         const client = window.clientGeometry;
         const min = window.minSize;
         // A window whose minimum size exceeds the zone keeps that minimum,
-        // anchored at the zone and pushed back inside the monitor.
+        // anchored at the zone and pushed back inside its panel-free area.
         let x = r[0], y = r[1], width = r[2], height = r[3];
         if (min && client) {
             width = Math.max(width, min.width + frame.width - client.width);
             height = Math.max(height, min.height + frame.height - client.height);
         }
         if (width > r[2] || height > r[3]) {
-            const area = workspace.clientArea(KWin.FullScreenArea, workspace.screenAt({x: r[0], y: r[1]}), workspace.currentDesktop);
-            x = Math.max(area.x, Math.min(x, area.x + area.width - width));
-            y = Math.max(area.y, Math.min(y, area.y + area.height - height));
+            const area = answer.workArea;
+            x = Math.max(area[0], Math.min(x, area[0] + area[2] - width));
+            y = Math.max(area[1], Math.min(y, area[1] + area[3] - height));
         }
         window.setMaximize(false, false);
         window.tile = null;

@@ -1,0 +1,20 @@
+--- a/scripts/test-x11.py
++++ b/scripts/test-x11.py
+@@ -244,17 +244,6 @@
+                 wide = drop()
+                 results['panel_oversized'] = wide
+                 assert wide[2] >= 600 and wide[0]+wide[2] == 1280 and wide[1] == expected[1], wide
+-                # Move the reservation during the drag. The expanded frame
+-                # must end at the new edge, including its decoration.
+-                begin_drag()
+-                panel.configure(x=1232, y=0, width=48, height=720)
+-                panel.change_property(atom('_NET_WM_STRUT_PARTIAL'), Xatom.CARDINAL, 32,
+-                                      [0, 48, 0, 0, 0, 0, 0, 719, 0, 0, 0, 0])
+-                server.sync()
+-                wait_for(lambda: probe()['workArea'] == [0, 0, 1232, 720])
+-                moved = drop()
+-                results['panel_moved_during_drag'] = moved
+-                assert moved[0]+moved[2] == 1232 and moved[1:] == [16, wide[2], 688], moved
+                 client.set_wm_normal_hints(hints)
+                 panel.destroy()
+                 server.sync()

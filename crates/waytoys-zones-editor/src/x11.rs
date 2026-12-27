@@ -85,10 +85,18 @@ impl Editor {
         );
         Ok(())
     }
+    fn check_outputs(&self) -> Result<()> {
+        if self.display.outputs()? != self.outputs {
+            return Err("화면 구성이 변경되어 편집을 취소했습니다".into());
+        }
+        Ok(())
+    }
     fn save(&mut self) -> Result<()> {
         if self.options.preview.is_some() {
             return Err("preview is read-only".into());
         }
+        // Ctrl+S or Save and switch can arrive before the next RandR poll.
+        self.check_outputs()?;
         if let (Some(c), Some(document)) = (&mut self.controller, &mut self.document) {
             let mut next = document.clone();
             next.data = CustomLayoutData::Grid(c.editor().layout().clone());
@@ -159,6 +167,12 @@ impl Editor {
         self.renderer.paint(&mut pixels, size, size, &scene)?;
         surface.paint(&pixels)?;
         Ok(())
+    }
+    fn pointer_lost(&mut self) {
+        self.pressed = None;
+        if let Some(c) = &mut self.controller {
+            c.pointer_lost();
+        }
     }
     fn event(&mut self, event: Event) -> Result<()> {
         let window = self.surface.as_ref().unwrap().window;
@@ -235,9 +249,13 @@ impl Editor {
                     c.modifiers(false)?;
                 }
             }
+            // The implicit button grab can keep delivering motion and a
+            // release even after leaving this monitor. Cancel the gesture
+            // at the boundary, including a pressed read-only preview button.
+            Event::LeaveNotify(e) if e.event == window => self.pointer_lost(),
             Event::FocusOut(e) if e.event == window => {
+                self.pointer_lost();
                 if let Some(c) = &mut self.controller {
-                    c.pointer_lost();
                     c.modifiers(false)?;
                 }
             }
@@ -309,9 +327,7 @@ pub fn run(options: Options) -> Result<()> {
         }
         let now = Instant::now();
         if now >= check {
-            if editor.display.outputs()? != editor.outputs {
-                return Err("화면 구성이 변경되어 편집을 취소했습니다".into());
-            }
+            editor.check_outputs()?;
             dirty |= editor.preferences.refresh();
             check = now + RELOAD_INTERVAL;
         }

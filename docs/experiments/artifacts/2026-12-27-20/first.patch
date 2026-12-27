@@ -1,0 +1,46 @@
+--- a/scripts/test-x11.py
++++ b/scripts/test-x11.py
+@@ -226,10 +226,7 @@
+             editor = edit('removed-output', output='right')
+             click(750, 300)
+             join_monitors()
+-            # A save can arrive before the periodic topology check.
+-            run('xdotool', 'key', '--clearmodifiers', 'ctrl+s')
+-            report['removed_output_save'] = {'exit': editor.wait(timeout=5), 'written': right.exists()}
+-            assert report['removed_output_save'] == {'exit': 1, 'written': False}, report
++            assert editor.wait(timeout=5) == 1
+             assert '화면 구성이 변경' in (out/'removed-output.log').read_text()
+             assert left.read_bytes() == before and not right.exists()
+             report['removed_output_unchanged'] = True
+--- a/crates/waytoys-zones-editor/src/x11.rs
++++ b/crates/waytoys-zones-editor/src/x11.rs
+@@ -85,18 +85,10 @@
+         );
+         Ok(())
+     }
+-    fn check_outputs(&self) -> Result<()> {
+-        if self.display.outputs()? != self.outputs {
+-            return Err("화면 구성이 변경되어 편집을 취소했습니다".into());
+-        }
+-        Ok(())
+-    }
+     fn save(&mut self) -> Result<()> {
+         if self.options.preview.is_some() {
+             return Err("preview is read-only".into());
+         }
+-        // Ctrl+S or Save and switch can arrive before the next RandR poll.
+-        self.check_outputs()?;
+         if let (Some(c), Some(document)) = (&mut self.controller, &mut self.document) {
+             let mut next = document.clone();
+             next.data = CustomLayoutData::Grid(c.editor().layout().clone());
+@@ -327,7 +319,9 @@
+         }
+         let now = Instant::now();
+         if now >= check {
+-            editor.check_outputs()?;
++            if editor.display.outputs()? != editor.outputs {
++                return Err("화면 구성이 변경되어 편집을 취소했습니다".into());
++            }
+             dirty |= editor.preferences.refresh();
+             check = now + RELOAD_INTERVAL;
+         }

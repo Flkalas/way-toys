@@ -148,6 +148,92 @@ exec {shlex.quote(real_systemd)} "$@"
         def screenshot(name):
             run('/usr/bin/python3', '-c', 'from PIL import ImageGrab; import os,sys; ImageGrab.grab(xdisplay=os.environ["DISPLAY"]).save(sys.argv[1])', out/(name+'.png'))
 
+        def split_monitors():
+            run('xrandr', '--setmonitor', 'X11-left', '640/200x720/220+0+0', 'screen')
+            run('xrandr', '--setmonitor', 'X11-right', '640/200x720/220+640+0', 'none')
+
+        def join_monitors():
+            run('xrandr', '--delmonitor', 'X11-right')
+            run('xrandr', '--delmonitor', 'X11-left')
+
+        def check_split_editor():
+            split_monitors()
+            config = work/'editor-checks'
+            left = config/'outputs/output-X11-left.json'
+            right = config/'outputs/output-X11-right.json'
+            report = results['split_editor'] = {}
+            def opened(name, output='left', count=1):
+                wait_for(lambda: (out/f'{name}.log').read_text().count(
+                    f'editor opened output=X11-{output} backend=x11') >= count)
+            def edit(name, *options, output='left'):
+                process = start(name, binaries/'waytoys-zones-editor', '--config-dir', config,
+                                '--output', f'X11-{output}', *options)
+                opened(name, output)
+                return process
+            def info(path):
+                return json.loads(path.read_text())['custom-layouts'][0]['info']
+            def click(x, y):
+                run('xdotool', 'mousemove', x, y, 'click', '1')
+
+            # A drag leaving this surface and returning with the button down
+            # must not resume the cancelled resize.
+            editor = edit('divider-leave')
+            run('xdotool', 'mousemove', '213', '300', 'mousedown', '1',
+                'mousemove', '261', '300', 'mousemove', '720', '300',
+                'mousemove', '277', '300', 'mouseup', '1')
+            run('xdotool', 'key', '--clearmodifiers', 'ctrl+s')
+            assert editor.wait(timeout=5) == 0
+            report['cancelled_divider'] = info(left)['columns-percentage']
+            assert report['cancelled_divider'] == [3333, 3333, 3334], report
+
+            editor = edit('divider-save')
+            run('xdotool', 'mousemove', '213', '300', 'mousedown', '1',
+                'mousemove', '277', '300', 'mouseup', '1')
+            click(64, 32)
+            click(470, 396)  # Stay
+            click(64, 32)
+            click(164, 396)  # Save and switch
+            opened('divider-save', 'right')
+            report['saved_divider'] = info(left)['columns-percentage']
+            assert report['saved_divider'] == [4333, 2333, 3334], report
+            run('xdotool', 'key', 'Tab', 's')
+            click(704, 32)
+            click(956, 396)  # Discard and switch back
+            opened('divider-save', count=2)
+            assert not right.exists()
+            run('xdotool', 'key', 'Escape')
+            assert editor.wait(timeout=5) == 0
+            report['switch_discard'] = True
+
+            canvas = ROOT/'crates/waytoys-zones-editor/examples/canvas-overlap.json'
+            before = left.read_bytes()
+            view = edit('canvas-preview', '--preview', canvas)
+            run('xdotool', 'mousemove', '64', '32', 'mousedown', '1', 'mousemove', '720', '32',
+                'mousemove', '64', '32', 'mouseup', '1')
+            time.sleep(.3)
+            assert 'output=X11-right' not in (out/'canvas-preview.log').read_text()
+            click(64, 32)
+            opened('canvas-preview', 'right')
+            click(950, 350)
+            run('xdotool', 'key', '--clearmodifiers', 'ctrl+s')
+            screenshot('canvas-preview')
+            assert view.poll() is None
+            run('xdotool', 'key', 'Escape')
+            assert view.wait(timeout=5) == 0
+            assert left.read_bytes() == before and not right.exists()
+            report['read_only_preview'] = True
+
+            editor = edit('removed-output', output='right')
+            click(750, 300)
+            join_monitors()
+            # A save can arrive before the periodic topology check.
+            run('xdotool', 'key', '--clearmodifiers', 'ctrl+s')
+            report['removed_output_save'] = {'exit': editor.wait(timeout=5), 'written': right.exists()}
+            assert report['removed_output_save'] == {'exit': 1, 'written': False}, report
+            assert '화면 구성이 변경' in (out/'removed-output.log').read_text()
+            assert left.read_bytes() == before and not right.exists()
+            report['removed_output_unchanged'] = True
+
         try:
             number = next(n for n in range(90, 200) if not Path(f'/tmp/.X{n}-lock').exists() and not Path(f'/tmp/.X11-unix/X{n}').exists())
             env['DISPLAY'] = f':{number}'
@@ -241,6 +327,8 @@ exec {shlex.quote(real_systemd)} "$@"
             outputs = json.loads(run(binaries/'waytoys-zones-editor', '--list-outputs', '--json').stdout)
             assert outputs[0]['logical_size'] == [1280,720], outputs
             results['outputs'] = outputs
+            if args.split_monitors:
+                check_split_editor()
 
             editor = start('editor', binaries/'waytoys-zones-editor', '--config-dir', work/'zones')
             wait_for(lambda: window('waytoys-zones-editor'))
@@ -690,8 +778,7 @@ exec {shlex.quote(real_systemd)} "$@"
             results['pinned_after_restart'] = True
 
             if args.split_monitors:
-                run('xrandr', '--setmonitor', 'X11-left', '640/200x720/220+0+0', 'screen')
-                run('xrandr', '--setmonitor', 'X11-right', '640/200x720/220+640+0', 'none')
+                split_monitors()
                 outputs = json.loads(run(binaries/'waytoys-zones-editor', '--list-outputs', '--json').stdout)
                 assert len(outputs) == 2, outputs
                 results['split_outputs'] = outputs
@@ -777,8 +864,7 @@ exec {shlex.quote(real_systemd)} "$@"
                     interrupted = overlay_ready('overlay-interrupted', '--select')
                     run('xdotool', 'mousemove', '1000', '420', 'mousedown', '1', 'mousemove', '740', '90')
                     wait_for(selection_visible, timeout=4)
-                    run('xrandr', '--delmonitor', 'X11-right')
-                    run('xrandr', '--delmonitor', 'X11-left')
+                    join_monitors()
                     assert interrupted.wait(timeout=5) == 0
                     run('xdotool', 'mouseup', '1')
                     log = (out/'overlay-interrupted.log').read_text()

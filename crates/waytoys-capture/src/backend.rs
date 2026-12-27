@@ -92,7 +92,7 @@ fn normalize(pixel: u32, format: u32) -> u32 {
 
 pub fn clipboard(png: &[u8]) -> Result<(), String> {
     // wl-copy keeps ownership after its parent exits and releases it when a
-    // newer clipboard source appears. No screenshot file is created.
+    // newer clipboard source appears. This is independent of file saving.
     let mut child = Command::new("systemd-run")
         .args(["--user", "--scope", "--quiet", "--collect", "--unit"])
         .arg(format!("waytoys-clipboard-{}", std::process::id()))
@@ -165,7 +165,7 @@ pub fn notify_error(message: &str) {
                 "Waytoys Capture",
                 0u32,
                 "camera-photo",
-                "캡처하지 못했습니다",
+                "Waytoys 영역 캡처",
                 message,
                 Vec::<String>::new(),
                 HashMap::<String, Value>::new(),

@@ -1,0 +1,47 @@
+[check.log]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 29.54s
+
+[capture-tests.log]
+error[E0433]: cannot find `Zoned` in `jiff`
+  --> crates/waytoys-capture/src/save.rs:24:27
+error: could not compile `waytoys-capture` (bin "waytoys-capture" test) due to 1 previous error
+
+[capture-tests-2.log]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.31s
+test tests::relative_paths_cannot_redirect_screenshots_to_the_working_directory ... ok
+test tests::disabled_until_enabled_and_directory_survives_toggling ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test save::tests::a_file_blocking_the_directory_is_preserved ... ok
+test save::tests::same_second_captures_preserve_existing_files_and_leave_no_temporary_files ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[debug.log]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.09s
+
+[clippy-dev.log]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.46s
+
+[preview-x11.log]
+captured output=screen x11=0,0 1280x720
+check exit 0
+WIDTH=760
+HEIGHT=380
+OSError: X connection failed: error 1
+
+[preview-x11-2.log]
+captured output=screen x11=0,0 1280x720
+check exit 0
+WIDTH=760
+HEIGHT=380
+
+[preview-wayland-2.log]
+waytoys-capture: 화면을 가져오지 못했습니다: org.freedesktop.DBus.Error.ServiceUnknown: The name org.kde.KWin.ScreenShot2 was not provided by any .service files. scripts/install-capture.sh 설치와 화면 잠금을 확인하세요
+check exit 1
+
+[preview-virtual.log]
+Compositing Type: OpenGL
+OpenGL renderer string: Mesa Intel(R) Iris(R) Xe Graphics (TGL GT2)
+ScreenShot2 active: True
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+

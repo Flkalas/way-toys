@@ -1,0 +1,93 @@
+[release.log]
+    Finished `release` profile [optimized] target(s) in 1m 18s
+
+[ui-release.log]
+Enabled in Iced, default save folder has not been created
+KDialog Escape passed
+KDialog Return passed
+Reopened, toggled without losing path, reset to XDG default
+captured output=screen x11=0,0 1280x720
+copied image/png 280x180 bytes=624
+Matched 2026-12-27_16-36-06.png 624 bytes 7f0d75f05094907aab73154e7de8cebe6c577b0ef3a5011e1527916d2f36c1e8
+Settings button closed window, PNG matched the clipboard under the custom runtime config
+Malformed settings remained untouched. PASS
+
+[workspace.log]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.86s
+test tests::relative_paths_cannot_redirect_screenshots_to_the_working_directory ... ok
+test tests::disabled_until_enabled_and_directory_survives_toggling ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test save::tests::a_file_blocking_the_directory_is_preserved ... ok
+test save::tests::same_second_captures_preserve_existing_files_and_leave_no_temporary_files ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[clippy.log]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.62s
+
+[release-x11.log]
+Qt target [389, 185, 502, 349]
+captured output=screen x11=0,0 1280x720
+copied image/png 300x200 bytes=708
+    assert set(im.getdata()) == {(211, 47, 47), (56, 142, 60), (25, 118, 210), (251, 192, 45)}
+AssertionError
+
+[release-wayland.log]
+Qt target [389, 185, 502, 349]
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=485 y=290 width=300 height=200
+copied image/png 300x200 bytes=765
+Default off, image copied, no file or directory created
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=485 y=290 width=300 height=200
+copied image/png 300x200 bytes=765
+Matched 2026-12-27_16-36-44.png 765 bytes 81fea834a9723449b275b50568290cc1ce7bcfbca62cf858142c4d877e527251
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+capture cancelled
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+capture cancelled
+Esc, right-click and --check preserved the clipboard and directory
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=495 y=295 width=240 height=155
+copied image/png 240x155 bytes=560
+Matched 2026-12-27_16-36-48.png 560 bytes cc82c6d92983604da41d67d80909caef201d6851e8c2b8694a93d55348eded88
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=485 y=290 width=300 height=200
+copied image/png 300x200 bytes=765
+Runtime override, tray capture, reverse selection and disabling passed
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=495 y=295 width=240 height=155
+copied image/png 240x155 bytes=560
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=485 y=290 width=300 height=200
+copied image/png 300x200 bytes=765
+File error and bad config both preserved the originals and still copied the new PNG
+PASS
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=485 y=290 width=300 height=200
+Matched 2026-12-27_16-36-52.png 765 bytes 81fea834a9723449b275b50568290cc1ce7bcfbca62cf858142c4d877e527251
+Clipboard failure still saved under HOME/Pictures/Screenshots. PASS
+

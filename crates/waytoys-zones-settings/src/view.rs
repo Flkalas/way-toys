@@ -278,20 +278,68 @@ impl App {
             }
             scrollable(content).id("options").into()
         } else if self.page == Page::Capture {
+            let capture = &self.capture;
+            let editable = capture.editable();
+            let can_start = state.is_some()
+                && !self.runtime_busy
+                && !self.runtime_offline
+                && !capture.choosing();
+            let directory = match &capture.directory {
+                Ok(path) => text(path.display().to_string())
+                    .size(14)
+                    .wrapping(iced::widget::text::Wrapping::WordOrGlyph),
+                Err(error) => text(error)
+                    .size(13)
+                    .color(iced::Color::from_rgb8(170, 55, 35)),
+            };
             let mut content = column![
-                text("영역 캡처").size(24),
-                text("드래그한 영역을 이미지로 클립보드에 복사합니다.").size(16),
-                text("마우스를 놓으면 복사됩니다. Esc 또는 오른쪽 클릭으로 취소합니다.").size(14),
-                button("영역 캡처 시작").padding([10, 16]).on_press_maybe(
-                    (state.is_some() && !self.runtime_busy && !self.runtime_offline)
-                        .then_some(Message::Capture)
-                ),
-                text("시작하면 설정 창이 닫힙니다. 트레이에서 다시 열 수 있습니다.").size(13),
-                text("기본 단축키: Meta(Windows 키) + Shift + S").size(14),
-                text("단축키는 KDE 시스템 설정에서 변경할 수 있습니다.").size(13),
+                row![
+                    text("영역 캡처").size(24),
+                    space().width(Length::Fill),
+                    button(text("영역 캡처 시작").size(14)).padding([8, 14])
+                        .on_press_maybe(can_start.then_some(Message::Capture)),
+                ].align_y(iced::Alignment::Center),
+                column![
+                    text("마우스를 놓으면 선택한 영역을 클립보드에 복사합니다. Esc나 오른쪽 클릭으로 취소합니다.").size(14),
+                    text("‘영역 캡처 시작’을 누르면 설정 창이 닫힙니다.").size(13),
+                ].spacing(4),
+                checkbox(capture.settings.auto_save)
+                    .label("클립보드에 복사할 때 PNG 자동 저장")
+                    .on_toggle_maybe(editable.then_some(Message::SetCaptureAutoSave))
+                    .text_size(16),
+                column![
+                    row![
+                        text("저장 폴더").size(14),
+                        space().width(Length::Fill),
+                        button(text("폴더 변경…").size(13))
+                            .on_press_maybe(editable.then_some(Message::ChooseCaptureDirectory)),
+                        button(text("기본값 복원").size(13))
+                            .style(button::text)
+                            .on_press_maybe((editable && capture.settings.directory.is_some()).then_some(Message::ResetCaptureDirectory)),
+                    ].spacing(8).align_y(iced::Alignment::Center),
+                    directory,
+                    text("날짜와 시각으로 파일 이름을 정하고, 같은 이름이 있으면 번호를 붙입니다.").size(13),
+                ].spacing(5),
             ]
-            .spacing(18)
+            .spacing(16)
             .padding(12);
+            if let Some(error) = &capture.error {
+                content = content.push(
+                    column![
+                        text(error)
+                            .size(13)
+                            .color(iced::Color::from_rgb8(170, 55, 35)),
+                        button(text("캡처 설정 다시 읽기").size(13)).on_press_maybe(
+                            (!capture.choosing()).then_some(Message::ReloadCapture)
+                        ),
+                    ]
+                    .spacing(6),
+                );
+            }
+            content = content.push(
+                text("기본 단축키는 Meta(Windows 키) + Shift + S입니다. KDE 시스템 설정에서 변경할 수 있습니다.")
+                    .size(13),
+            );
             if self.runtime_offline || state.is_none() {
                 content = content.push(runtime_info);
             } else if let Some(error) = &self.runtime_error {
@@ -327,7 +375,9 @@ impl App {
             .height(Length::Fill)
             .into()
         };
-        let status = if self.session.blocked() {
+        let status = if self.page == Page::Capture && self.capture.error.is_some() {
+            "캡처 설정을 확인해 주세요"
+        } else if self.session.blocked() {
             "설정 읽기 오류 · 원본 보존"
         } else if self.session.error.is_some() {
             "저장 오류 · 원본 보존"

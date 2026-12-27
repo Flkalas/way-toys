@@ -1,0 +1,102 @@
+{
+  "sync-check": {
+    "head": "4b7a2f20930020a0942ba5ad735cea63bef4d255",
+    "time": "2026-12-27T17:47:04+0900",
+    "command": [
+      "scripts/test-x11.py",
+      "--xvfb",
+      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
+      "--split-monitors",
+      "--output",
+      ".artifacts/sync-check/integration",
+      "--binaries",
+      "target/release",
+      "--kglobalacceld",
+      "/usr/lib/x86_64-linux-gnu/libexec/kglobalacceld",
+      "--stale-wayland"
+    ],
+    "hashes": {
+      "crates/waytoys-capture/src/lib.rs": "cc115ae5e492ff5de8ea782f4a2dc33bf6a9fdd959a742c7f1189b1538b8e783",
+      "crates/waytoys-capture/src/main.rs": "b9cfc218c81810f33d2e2bfbe2cff481c1f7cd809586d000558a6939c4dcb62c",
+      "crates/waytoys-capture/src/save.rs": "184385d1e4dea2a555d90ee7fdf8b247d5c61b7b47a64f02cb602ae49570b420",
+      "crates/waytoys-capture/src/x11.rs": "ba0c4256a72d58211200be31aaf3654544f429638c5bd5570a58fdfd3820c72b",
+      "crates/waytoys-runtime/src/main.rs": "5bec44fd6202095f1e8335fb4a4bd281c286aca3891539259b453c09ec79e307",
+      "crates/waytoys-runtime/src/x11.rs": "2881512e0cc38988ea323b7a076a586dd6e0163b0d3d3c6d2d85b042a3b96668",
+      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
+      "crates/waytoys-zones-settings/src/view.rs": "8391648482202a1376177566a5bfc3d8023049867e674821cd371444bf16e7f5",
+      "kwin/x11/zones.js": "8f7bf44f557f176badb1bb151ea778ab1bf4579e9db5049e5dfe1a032eeac92b",
+      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
+      "scripts/test-x11.py": "4e719c6248b25762c10313df7c43c10cfb6f00c54730cdcd5ddc77c948f02302"
+    },
+    "results": {
+      "meta_v_toggle": true,
+      "ctrl_combined": {
+        "expected": [
+          434,
+          16,
+          830,
+          688
+        ],
+        "immediate": [
+          434,
+          16,
+          830,
+          688
+        ],
+        "queued": [
+          434,
+          16,
+          830,
+          688
+        ],
+        "release_ctrl_first": [
+          434,
+          16,
+          411,
+          688
+        ]
+      },
+      "capture_auto_saved_by_default": true,
+      "capture_size": [
+        300,
+        200
+      ],
+      "capture_cancel_preserves_clipboard": true,
+      "capture_check": "captured output=screen x11=0,0 1280x720",
+      "capture_cancel_right-click": true,
+      "capture_cancel_lock": true,
+      "capture_cancel_terminate": true,
+      "picker_text_paste": {
+        "bytes": 52,
+        "kind": "text",
+        "sha256": "2f6aeeb1c5eadfc5cbefc37f33c6d97b581ae4c07b5af3231c49a0c1220dadcf"
+      },
+      "picker_image_paste": {
+        "height": 200,
+        "kind": "image",
+        "sha256": "f5a00880461bdda75b5b5262b4bb38e71a5dcf94a534ad008e32a8413ac7bb87",
+        "width": 300
+      },
+      "qt_text_insertion": true,
+      "capture_output_removed": true,
+      "cross_monitor_capture": true,
+      "capture_custom_folder": true,
+      "capture_opt_out": true,
+      "cross_monitor_drop": {
+        "expected": [
+          1074,
+          16,
+          190,
+          688
+        ],
+        "actual": [
+          1074,
+          16,
+          190,
+          688
+        ]
+      },
+      "passed": true
+    }
+  }
+}

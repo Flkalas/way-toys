@@ -1,42 +1,53 @@
 --- a/scripts/test-x11.py
 +++ b/scripts/test-x11.py
-@@ -523,31 +523,15 @@
-
-             # The Ctrl range includes spacing between adjacent columns.
-             previous = preview['zones'][-2]['rect']
-+            begin_drag()
-+            run('xdotool', 'keydown', 'Control_R')
-+            time.sleep(.25)
-+            run('xdotool', 'mousemove', previous['x'] + previous['width']//2, ty)
-+            time.sleep(.25)
-+            run('xdotool', 'mouseup', '1', 'keyup', 'Control_R', 'keyup', 'Shift_L')
-             combined = [previous['x'], target['y'], target['x'] + target['width'] - previous['x'], target['height']]
--            union = results['ctrl_combined'] = {'expected': combined}
--            for mode in ('immediate', 'queued', 'release_ctrl_first'):
--                begin_drag()
--                run('xdotool', 'keydown', 'Control_R')
--                time.sleep(.25)
--                run('xdotool', 'mousemove', previous['x'] + previous['width']//2, ty)
--                time.sleep(.25)
--                if mode == 'queued':
--                    # Queue at least one 32ms KWin update before releasing
--                    # the keys. Resume inside the 150ms reply deadline.
--                    runtime_process.send_signal(signal.SIGSTOP)
--                    try:
--                        time.sleep(.065)
--                        run('xdotool', 'mouseup', '1', 'keyup', 'Control_R', 'keyup', 'Shift_L')
--                    finally:
--                        runtime_process.send_signal(signal.SIGCONT)
--                elif mode == 'release_ctrl_first':
--                    run('xdotool', 'keyup', 'Control_R', 'mouseup', '1', 'keyup', 'Shift_L')
--                else:
--                    run('xdotool', 'mouseup', '1', 'keyup', 'Control_R', 'keyup', 'Shift_L')
--                time.sleep(.35)
--                union[mode] = geometry()
--            assert union['immediate'] == union['queued'] == combined, union
--            assert union['release_ctrl_first'] == [previous[k] for k in ('x','y','width','height')], union
-+            wait_for(lambda: geometry() == combined)
-+            results['ctrl_combined'] = combined
-
-             # Start with a non-default opacity so restoring to 1.0 cannot pass.
-             opacity = results['opacity'] = {}
+@@ -171,28 +171,19 @@
+             start('lock-fixture', '/usr/bin/python3', ROOT/'scripts/x11-session-fixture.py')
+             if args.kglobalacceld:
+                 with patch.dict(env, QT_LOGGING_RULES='*globalaccel*.debug=true'):
+-                    accel = start('kglobalaccel', args.kglobalacceld)
++                    start('kglobalaccel', args.kglobalacceld)
+                 wait_for(lambda: has_service('org.kde.kglobalaccel'))
+             start('kwin', 'kwin_x11', '--replace')
+             wait_for(lambda: dbus('org.kde.KWin', '/KWin', 'org.kde.KWin.supportInformation'))
+             if args.kglobalacceld:
+                 import dbus as dbus_client
+                 session = dbus_client.bus.BusConnection(env['DBUS_SESSION_BUS_ADDRESS'])
+-                def shortcut_api():
+-                    proxy = session.get_object('org.kde.kglobalaccel', '/kglobalaccel')
+-                    return dbus_client.Interface(proxy, 'org.kde.KGlobalAccel')
+-                shortcuts = shortcut_api()
++                shortcuts = dbus_client.Interface(session.get_object('org.kde.kglobalaccel', '/kglobalaccel'),
++                                                  'org.kde.KGlobalAccel')
+                 def owners():
+                     return {key: sorted([str(info[2]), str(info[0])] for info in shortcuts.getGlobalShortcutsByKey(code))
+                             for key, code in [('Meta+V', 0x10000056), ('Meta+Shift+S', 0x12000053), ('Print', 0x01000009)]}
+-                # There is no plasmashell on the isolated display. Model its
+-                # existing clipboard action in the real shortcut daemon.
+-                if not owners()['Meta+V']:
+-                    plasma = dbus_client.Array(['plasmashell', 'show-on-mouse-pos', 'Plasma', 'Clipboard'], signature='s')
+-                    shortcuts.doRegister(plasma)
+-                    shortcuts.setShortcut(plasma, dbus_client.Array([0x10000056], signature='i'), dbus_client.UInt32(6))
+                 results['shortcuts_before'] = owners()
+-                assert results['shortcuts_before']['Meta+V'] == [['plasmashell', 'show-on-mouse-pos']]
+                 install('desktop', '--binary', binaries/'waytoys-settings')
+                 for kind in ('paste', 'capture'):
+                     try:
+@@ -208,18 +199,6 @@
+                     'Meta+Shift+S': [['org.waytoys.Capture.desktop', '_launch']],
+                     'Print': results['shortcuts_before']['Print'],
+                 }, results['shortcuts_assigned']
+-                def saved_shortcuts():
+-                    rc = (work/'config/kglobalshortcutsrc').read_text()
+-                    return all(f'org.waytoys.{name}.desktop' in rc for name in ('Paste', 'Capture'))
+-                wait_for(saved_shortcuts)
+-                accel.terminate()
+-                accel.wait(timeout=5)
+-                wait_for(lambda: not has_service('org.kde.kglobalaccel'))
+-                start('kglobalaccel-restart', args.kglobalacceld)
+-                wait_for(lambda: has_service('org.kde.kglobalaccel'))
+-                shortcuts = shortcut_api()
+-                results['shortcuts_after_restart'] = owners()
+-                assert results['shortcuts_after_restart'] == results['shortcuts_assigned']
+             if args.stale_wayland:
+                 env['WAYLAND_DISPLAY'] = 'waytoys-missing-display'
+                 results['stale_wayland'] = True

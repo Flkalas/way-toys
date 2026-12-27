@@ -1,0 +1,76 @@
+{
+  "capture-cancel-control": {
+    "head": "e84cdfabfbadc5e9b0e1bf63fd6dd203f9971970",
+    "time": "2026-12-27T17:37:30+0900",
+    "command": [
+      "scripts/test-x11.py",
+      "--xvfb",
+      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
+      "--split-monitors",
+      "--output",
+      ".artifacts/capture-cancel-control/integration",
+      "--binaries",
+      "target/release"
+    ],
+    "hashes": {
+      "crates/waytoys-capture/src/x11.rs": "c75a94f7e125e432e5b0ac42ad1ad16cb083af45f9b62a66eb944fc3b647ef52",
+      "crates/waytoys-runtime/src/main.rs": "5bec44fd6202095f1e8335fb4a4bd281c286aca3891539259b453c09ec79e307",
+      "crates/waytoys-runtime/src/x11.rs": "2881512e0cc38988ea323b7a076a586dd6e0163b0d3d3c6d2d85b042a3b96668",
+      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
+      "crates/waytoys-zones-settings/src/view.rs": "bce081c0d99d432386536ed7043ba0a4df780b9fb928a693df28c5a84e162a91",
+      "kwin/x11/zones.js": "8f7bf44f557f176badb1bb151ea778ab1bf4579e9db5049e5dfe1a032eeac92b",
+      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
+      "scripts/test-x11.py": "918316777a8ef45495af773cc80c27b5785394fb1fa0d086ecfe6c664cba22ac"
+    },
+    "results": {
+      "capture_size": [
+        300,
+        200
+      ],
+      "capture_cancel_preserves_clipboard": true,
+      "capture_check": "captured output=screen x11=0,0 1280x720",
+      "capture_cancel_right-click": true,
+      "capture_cancel_lock": true,
+      "capture_cancel_terminate": true,
+      "capture_output_removed": false
+    }
+  },
+  "capture-cancel-fixed": {
+    "head": "e84cdfabfbadc5e9b0e1bf63fd6dd203f9971970",
+    "time": "2026-12-27T17:39:07+0900",
+    "command": [
+      "scripts/test-x11.py",
+      "--xvfb",
+      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
+      "--split-monitors",
+      "--output",
+      ".artifacts/capture-cancel-fixed/integration",
+      "--binaries",
+      "target/release"
+    ],
+    "hashes": {
+      "crates/waytoys-capture/src/x11.rs": "ba0c4256a72d58211200be31aaf3654544f429638c5bd5570a58fdfd3820c72b",
+      "crates/waytoys-runtime/src/main.rs": "5bec44fd6202095f1e8335fb4a4bd281c286aca3891539259b453c09ec79e307",
+      "crates/waytoys-runtime/src/x11.rs": "2881512e0cc38988ea323b7a076a586dd6e0163b0d3d3c6d2d85b042a3b96668",
+      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
+      "crates/waytoys-zones-settings/src/view.rs": "bce081c0d99d432386536ed7043ba0a4df780b9fb928a693df28c5a84e162a91",
+      "kwin/x11/zones.js": "8f7bf44f557f176badb1bb151ea778ab1bf4579e9db5049e5dfe1a032eeac92b",
+      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
+      "scripts/test-x11.py": "918316777a8ef45495af773cc80c27b5785394fb1fa0d086ecfe6c664cba22ac"
+    },
+    "results": {
+      "capture_size": [
+        300,
+        200
+      ],
+      "capture_cancel_preserves_clipboard": true,
+      "capture_check": "captured output=screen x11=0,0 1280x720",
+      "capture_cancel_right-click": true,
+      "capture_cancel_lock": true,
+      "capture_cancel_terminate": true,
+      "capture_output_removed": true,
+      "cross_monitor_capture": true,
+      "passed": true
+    }
+  }
+}

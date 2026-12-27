@@ -1,3 +1,4 @@
+mod capture;
 mod draft;
 mod view;
 
@@ -100,6 +101,10 @@ enum Message {
     Page(Page),
     Capture,
     CaptureStarted(Result<RuntimeStatus, String>),
+    SetCaptureAutoSave(bool),
+    ChooseCaptureDirectory,
+    ResetCaptureDirectory,
+    ReloadCapture,
     SetZones(bool),
     SetPaste(bool),
     OpenPaste,
@@ -128,6 +133,7 @@ enum Message {
 }
 
 struct App {
+    capture: capture::CapturePage,
     session: Autosave,
     draft: Draft,
     excluded: text_editor::Content,
@@ -194,6 +200,7 @@ impl App {
         let draft = Draft::new(&session.preferences);
         let excluded = text_editor::Content::with_text(&session.preferences.excluded_apps);
         let app = Self {
+            capture: capture::CapturePage::open(&paths.app),
             session,
             draft,
             excluded,
@@ -232,8 +239,16 @@ impl App {
     fn update(&mut self, message: Message) -> Task<Message> {
         let mut p = self.session.preferences.clone();
         match message {
+            Message::SetCaptureAutoSave(enabled) => {
+                self.capture.change(|settings| settings.auto_save = enabled);
+            }
+            Message::ChooseCaptureDirectory => self.capture.choose(),
+            Message::ResetCaptureDirectory => {
+                self.capture.change(|settings| settings.directory = None)
+            }
+            Message::ReloadCapture => self.capture = capture::CapturePage::open(&self.paths.app),
             Message::Capture => {
-                if self.runtime_busy || !self.close_allowed() {
+                if self.runtime_busy || self.capture.choosing() || !self.close_allowed() {
                     return Task::none();
                 }
                 self.runtime_epoch += 1;
@@ -367,6 +382,7 @@ impl App {
                 self.change(p);
             }
             Message::Tick => {
+                self.capture.poll();
                 self.session.tick(Instant::now());
                 if let Some(child) = self.child.as_mut() {
                     match child.try_wait() {
@@ -491,6 +507,8 @@ impl App {
     fn subscription(&self) -> Subscription<Message> {
         let timer = if self.session.pending() && self.session.error.is_none() {
             Subscription::run_with(40_u64, ticks)
+        } else if self.capture.choosing() {
+            Subscription::run_with(100_u64, ticks)
         } else if self.child.is_some() {
             Subscription::run_with(500_u64, ticks)
         } else {

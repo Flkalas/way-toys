@@ -1,0 +1,81 @@
+--- a/kwin/x11/zones.js
++++ b/kwin/x11/zones.js
+@@ -35,7 +35,7 @@
+         position: [pointer.x, pointer.y], app: String(window.resourceClass),
+         desktopFile: String(window.desktopFileName), screens: workspace.screens.map(screenAreas)};
+     if (kind === "update") {
+-        value.opacity = {id: String(window.internalId), held: current.originalOpacity !== null,
++        value.opacity = {id: String(window.internalId),
+             original: current.originalOpacity === null ? window.opacity : current.originalOpacity};
+     }
+     current.busy = true;
+--- a/crates/waytoys-runtime/src/main.rs
++++ b/crates/waytoys-runtime/src/main.rs
+@@ -586,9 +586,9 @@
+             let active = event.shift && area.is_some();
+             let transparent =
+                 active && self.preferences.preferences.make_dragged_window_transparent;
+-            // Cover the interval before KWin receives this reply, then
+-            // forget the old value as soon as it reports releasing it.
+-            bridge.restore = input.opacity.filter(|o| transparent || o.held);
++            if transparent {
++                bridge.restore = input.opacity;
++            }
+             serde_json::json!({
+                 "epoch": event.epoch, "id": event.id, "sequence": event.sequence,
+                 "active": active, "transparent": transparent
+--- a/crates/waytoys-runtime/src/x11.rs
++++ b/crates/waytoys-runtime/src/x11.rs
+@@ -46,8 +46,6 @@
+ pub struct Opacity {
+     id: String,
+     original: f64,
+-    #[serde(skip_serializing)]
+-    pub held: bool,
+ }
+
+ /// Pin both calls to the same KWin instance. The returned file keeps the
+--- a/scripts/test-x11.py
++++ b/scripts/test-x11.py
+@@ -310,26 +310,6 @@
+             escape_drag()
+             assert runtime('SetZonesEnabled', 'true')['ready']
+
+-            # Respect changes from another script during or after an active
+-            # move, even if the new value happens to equal our earlier dim.
+-            begin_drag()
+-            check_opacity('before_external', .4)
+-            probe(opacity=.65)
+-            escape_drag()
+-            check_opacity('external_after_escape', .65)
+-            probe(opacity=.8)
+-            begin_drag()
+-            run('xdotool', 'keyup', 'Shift_L')
+-            time.sleep(.2)
+-            check_opacity('released_before_external', .8)
+-            probe(opacity=.4)
+-            time.sleep(.2)
+-            runtime('SetZonesEnabled', 'false')
+-            check_opacity('external_after_disable', .4)
+-            escape_drag()
+-            assert runtime('SetZonesEnabled', 'true')['ready']
+-            probe(opacity=.8)
+-
+             preferences(make_dragged_window_transparent=False)
+             begin_drag()
+             check_opacity('preference_off', .8)
+@@ -487,14 +467,8 @@
+             wait_for(lambda: runtime()['ready'])
+             results['lock_state_fixture'] = True
+
+-            probe(opacity=.8)
+-            begin_drag()
+-            check_opacity('before_quit', .4)
+             runtime('Quit', '')
+             assert runtime_process.wait(timeout=6) == 0
+-            check_opacity('quit', .8)
+-            escape_drag()
+-            probe(opacity=1.0)
+             assert png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
+             results['clipboard_survives_runtime_exit'] = True
+             start('runtime-restart', binaries/'waytoys', '--background', '--app-config-dir', work/'app', '--config-dir', work/'zones')

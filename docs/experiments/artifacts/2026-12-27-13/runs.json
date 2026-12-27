@@ -1,20 +1,115 @@
 {
-  "desktop-first": {
-    "head": "df0a09ba8c707a0eae8c9c4ccb256212e5130c12",
-    "time": "2026-12-27T17:04:38+0900",
-    "command": ["scripts/test-x11.py", "--xvfb", "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb", "--split-monitors", "--output", ".artifacts/desktop-first/integration", "--binaries", "target/release", "--kglobalacceld", "/usr/lib/x86_64-linux-gnu/libexec/kglobalacceld"],
+  "overlay-control": {
+    "head": "2dad51bc33640882fa7f6e45d9a6d03aa4586374",
+    "time": "2026-12-27T16:51:05+0900",
+    "command": [
+      "scripts/test-x11.py",
+      "--xvfb",
+      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
+      "--split-monitors",
+      "--output",
+      ".artifacts/overlay-control/integration",
+      "--binaries",
+      "target/release"
+    ],
     "hashes": {
-      "crates/waytoys-paste/src/paste_target.rs": "fdc52b56a495a8a1ea450b36347624dd1dbaa64bb61af20bb678a1543d9c312b",
-      "crates/waytoys-paste/src/paste_target/x11.rs": "e31cd91103bf0555b461dc6478e10c6acf8bf0c1c62b20315dc12fce5fcd12de",
-      "crates/waytoys-paste/src/picker.rs": "61512f0901f7195c3bbbfed8f7b28591c5cd232d2c6a3b8659f5d4d1a118824f",
-      "scripts/install-capture.py": "d97e9b6d99cce9c498f29886406b9c0be02e226393026501cfd749bb79db6cd6",
-      "scripts/install-paste.py": "4e6448e2267d73531b3af337ff1140344dbe9b47e075b7e33e1e7073e446006f",
+      "Cargo.lock": "cede5e8dabccf64e390abe3ac01f990ae34113185bcc5d53aaaf96a11fdc84cf",
+      "crates/waytoys-overlay/Cargo.toml": "fefa2a59e008daeedf89e992b6b36d0aba6711f953f946b03e82e81d499297fe",
+      "crates/waytoys-overlay/src/main.rs": "c6fd24478f69ce0caa757d598e4199d5ba88a9293a78f4a41ca8591069cec3b8",
+      "crates/waytoys-runtime/src/main.rs": "892d1495f78fa37a89e5f22fac11e58e7560777aca60851595c3cc405c3a11c0",
+      "crates/waytoys-runtime/src/x11.rs": "17758cf6cad3c75eeea218b623fa71fbf134ce2e25ea32d1bb0f913dd46f46d9",
+      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
+      "crates/waytoys-zones-settings/src/view.rs": "bce081c0d99d432386536ed7043ba0a4df780b9fb928a693df28c5a84e162a91",
+      "kwin/x11/zones.js": "8f7bf44f557f176badb1bb151ea778ab1bf4579e9db5049e5dfe1a032eeac92b",
       "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
-      "scripts/test-tray-action.py": "c60046b49544c7a4f71356841e1ca285f679e3b0ff40e313c540dafbed24132f",
-      "scripts/test-x11.py": "d357c4a9ed75fb7cbecba2f3c7934562d7199ea3f92115fadc220cfe43757bf0"
+      "scripts/test-x11.py": "a01f824b1107f210fb7a5e7eac6a76015e9bce09c226d7505a98b2c43731a7ff"
     },
     "results": {
-      "shortcuts_before": {"Meta+V": [], "Meta+Shift+S": [["org.kde.spectacle.desktop", "_launch"]]}
+      "split_outputs": [
+        {
+          "name": "X11-left",
+          "logical_size": [
+            640,
+            720
+          ],
+          "logical_position": [
+            0,
+            0
+          ],
+          "integer_scale": 1
+        },
+        {
+          "name": "X11-right",
+          "logical_size": [
+            640,
+            720
+          ],
+          "logical_position": [
+            640,
+            0
+          ],
+          "integer_scale": 1
+        }
+      ],
+      "cross_monitor_capture": true
+    }
+  },
+  "overlay-first": {
+    "head": "2dad51bc33640882fa7f6e45d9a6d03aa4586374",
+    "time": "2026-12-27T16:52:47+0900",
+    "command": [
+      "scripts/test-x11.py",
+      "--xvfb",
+      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
+      "--split-monitors",
+      "--output",
+      ".artifacts/overlay-first/integration",
+      "--binaries",
+      "target/release"
+    ],
+    "hashes": {
+      "Cargo.lock": "f86fd0eb73823e98de21fea00da28fe4c73689810356077a1fca1946baa58442",
+      "crates/waytoys-overlay/Cargo.toml": "49e8386f0ee07030d88924e57069e97a293d98bf9232a74b2d5a7c9cab90081d",
+      "crates/waytoys-overlay/src/main.rs": "36335aed2edf00a9a23710ac04ed92520d7fa1dec8082524eeeede12654a1c62",
+      "crates/waytoys-overlay/src/x11.rs": "f0f1edbbec6fec78302550765e8e7aa3514c973eed0ea1c7bc18b5eb3e644604",
+      "crates/waytoys-runtime/src/main.rs": "892d1495f78fa37a89e5f22fac11e58e7560777aca60851595c3cc405c3a11c0",
+      "crates/waytoys-runtime/src/x11.rs": "17758cf6cad3c75eeea218b623fa71fbf134ce2e25ea32d1bb0f913dd46f46d9",
+      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
+      "crates/waytoys-zones-settings/src/view.rs": "bce081c0d99d432386536ed7043ba0a4df780b9fb928a693df28c5a84e162a91",
+      "kwin/x11/zones.js": "8f7bf44f557f176badb1bb151ea778ab1bf4579e9db5049e5dfe1a032eeac92b",
+      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
+      "scripts/test-x11.py": "a01f824b1107f210fb7a5e7eac6a76015e9bce09c226d7505a98b2c43731a7ff"
+    },
+    "results": {
+      "split_outputs": [
+        {
+          "name": "X11-left",
+          "logical_size": [
+            640,
+            720
+          ],
+          "logical_position": [
+            0,
+            0
+          ],
+          "integer_scale": 1
+        },
+        {
+          "name": "X11-right",
+          "logical_size": [
+            640,
+            720
+          ],
+          "logical_position": [
+            640,
+            0
+          ],
+          "integer_scale": 1
+        }
+      ],
+      "cross_monitor_capture": true,
+      "overlay_passthrough": true,
+      "overlay_selection": "selection output=1 x=100 y=90 width=260 height=330"
     }
   }
 }

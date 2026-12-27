@@ -1,46 +1,23 @@
 --- a/scripts/test-x11.py
 +++ b/scripts/test-x11.py
-@@ -525,29 +525,20 @@
-             previous = preview['zones'][-2]['rect']
-             combined = [previous['x'], target['y'], target['x'] + target['width'] - previous['x'], target['height']]
-             union = results['ctrl_combined'] = {'expected': combined}
--            for mode in ('immediate', 'queued', 'release_ctrl_first'):
--                begin_drag()
--                run('xdotool', 'keydown', 'Control_R')
--                time.sleep(.25)
--                run('xdotool', 'mousemove', previous['x'] + previous['width']//2, ty)
--                time.sleep(.25)
--                if mode == 'queued':
--                    # Queue at least one 32ms KWin update before releasing
--                    # the keys. Resume inside the 150ms reply deadline.
--                    runtime_process.send_signal(signal.SIGSTOP)
--                    try:
--                        time.sleep(.065)
--                        run('xdotool', 'mouseup', '1', 'keyup', 'Control_R', 'keyup', 'Shift_L')
--                    finally:
--                        runtime_process.send_signal(signal.SIGCONT)
--                elif mode == 'release_ctrl_first':
--                    run('xdotool', 'keyup', 'Control_R', 'mouseup', '1', 'keyup', 'Shift_L')
--                else:
--                    run('xdotool', 'mouseup', '1', 'keyup', 'Control_R', 'keyup', 'Shift_L')
--                time.sleep(.35)
--                union[mode] = geometry()
--            assert union['immediate'] == union['queued'] == combined, union
--            assert union['release_ctrl_first'] == [previous[k] for k in ('x','y','width','height')], union
-+            begin_drag()
-+            run('xdotool', 'keydown', 'Control_R')
-+            time.sleep(.25)
-+            union['start'] = probe()
-+            run('xdotool', 'mousemove', previous['x'] + previous['width']//2, ty)
-+            time.sleep(.25)
-+            union['end'] = probe()
-+            with patch.dict(os.environ, env), closing(display.Display(env['DISPLAY'])) as server:
-+                union['state'] = server.screen().root.query_pointer().mask
-+            screenshot('ctrl-range')
-+            run('xdotool', 'mouseup', '1', 'keyup', 'Control_R', 'keyup', 'Shift_L')
-+            time.sleep(.35)
-+            union['actual'] = geometry()
-+            assert union['actual'] == combined, union
-
-             # Start with a non-default opacity so restoring to 1.0 cannot pass.
-             opacity = results['opacity'] = {}
+@@ -178,10 +178,8 @@
+             if args.kglobalacceld:
+                 import dbus as dbus_client
+                 session = dbus_client.bus.BusConnection(env['DBUS_SESSION_BUS_ADDRESS'])
+-                def shortcut_api():
+-                    proxy = session.get_object('org.kde.kglobalaccel', '/kglobalaccel')
+-                    return dbus_client.Interface(proxy, 'org.kde.KGlobalAccel')
+-                shortcuts = shortcut_api()
++                proxy = session.get_object('org.kde.kglobalaccel', '/kglobalaccel', follow_name_owner_changes=True)
++                shortcuts = dbus_client.Interface(proxy, 'org.kde.KGlobalAccel')
+                 def owners():
+                     return {key: sorted([str(info[2]), str(info[0])] for info in shortcuts.getGlobalShortcutsByKey(code))
+                             for key, code in [('Meta+V', 0x10000056), ('Meta+Shift+S', 0x12000053), ('Print', 0x01000009)]}
+@@ -217,7 +215,6 @@
+                 wait_for(lambda: not has_service('org.kde.kglobalaccel'))
+                 start('kglobalaccel-restart', args.kglobalacceld)
+                 wait_for(lambda: has_service('org.kde.kglobalaccel'))
+-                shortcuts = shortcut_api()
+                 results['shortcuts_after_restart'] = owners()
+                 assert results['shortcuts_after_restart'] == results['shortcuts_assigned']
+             if args.stale_wayland:

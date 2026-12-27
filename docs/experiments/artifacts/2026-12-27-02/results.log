@@ -1,0 +1,70 @@
+[select-x11.log]
+subprocess.TimeoutExpired: Command '('c++', '-std=c++17', PosixPath('/home/mark/Sources/way-toys/scripts/capture-paste-probe.cpp'), '-o', PosixPath('/tmp/capture-anl2g2pi/probe'), '-I/usr/include/x86_64-linux-gnu/qt6/QtWidgets', '-I/usr/include/x86_64-linux-gnu/qt6', '-DQT_WIDGETS_LIB', '-I/usr/include/x86_64-linux-gnu/qt6/QtCore', '-I/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++', '-I/usr/include/x86_64-linux-gnu/qt6/QtGui', '-DQT_GUI_LIB', '-DQT_CORE_LIB', '-lQt6Widgets', '-lQt6Gui', '-lQt6Core')' timed out after 10 seconds
+
+[select-wayland.log]
+Qt target [389, 185, 502, 349]
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=485 y=290 width=300 height=200
+copied image/png 300x200 bytes=765
+Default off, image copied, no file or directory created
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=485 y=290 width=300 height=200
+copied image/png 300x200 bytes=765
+Matched 2026-12-27_16-32-23.png 765 bytes 81fea834a9723449b275b50568290cc1ce7bcfbca62cf858142c4d877e527251
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+capture cancelled
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+capture cancelled
+Esc, right-click and --check preserved the clipboard and directory
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=495 y=295 width=240 height=155
+copied image/png 240x155 bytes=560
+Matched 2026-12-27_16-32-27.png 560 bytes cc82c6d92983604da41d67d80909caef201d6851e8c2b8694a93d55348eded88
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=485 y=290 width=300 height=200
+copied image/png 300x200 bytes=765
+Runtime override, tray capture, reverse selection and disabling passed
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=495 y=295 width=240 height=155
+copied image/png 240x155 bytes=560
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=485 y=290 width=300 height=200
+copied image/png 300x200 bytes=765
+File error and bad config both preserved the originals and still copied the new PNG
+PASS
+
+[select-x11-2.log]
+Qt target [389, 185, 502, 349]
+captured output=screen x11=0,0 1280x720
+copied image/png 300x200 bytes=765
+Default off, image copied, no file or directory created
+captured output=screen x11=0,0 1280x720
+copied image/png 300x200 bytes=765
+Matched 2026-12-27_16-33-02.png 765 bytes 81fea834a9723449b275b50568290cc1ce7bcfbca62cf858142c4d877e527251
+captured output=screen x11=0,0 1280x720
+captured output=screen x11=0,0 1280x720
+Esc, right-click and --check preserved the clipboard and directory
+captured output=screen x11=0,0 1280x720
+copied image/png 240x155 bytes=560
+Matched 2026-12-27_16-33-06.png 560 bytes cc82c6d92983604da41d67d80909caef201d6851e8c2b8694a93d55348eded88
+captured output=screen x11=0,0 1280x720
+copied image/png 300x200 bytes=765
+Runtime override, tray capture, reverse selection and disabling passed
+captured output=screen x11=0,0 1280x720
+copied image/png 240x155 bytes=560
+captured output=screen x11=0,0 1280x720
+copied image/png 300x200 bytes=765
+File error and bad config both preserved the originals and still copied the new PNG
+PASS
+
+[ui-debug.log]
+Enabled in Iced, default save folder has not been created
+KDialog Escape passed
+KDialog Return passed
+Reopened, toggled without losing path, reset to XDG default
+captured output=screen x11=0,0 1280x720
+copied image/png 280x180 bytes=624
+Matched 2026-12-27_16-34-38.png 624 bytes 7f0d75f05094907aab73154e7de8cebe6c577b0ef3a5011e1527916d2f36c1e8
+Settings button closed window, PNG matched the clipboard under the custom runtime config
+Malformed settings remained untouched. PASS
+

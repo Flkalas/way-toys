@@ -1,0 +1,57 @@
+[release-x11-2.log]
+Qt target [389, 185, 502, 349]
+Qt source at +0.115s [(16965, (251, 192, 45)), (18135, (25, 118, 210)), (12035, (56, 142, 60)), (12865, (211, 47, 47))]
+Qt source at +0.210s [(16965, (251, 192, 45)), (18135, (25, 118, 210)), (12035, (56, 142, 60)), (12865, (211, 47, 47))]
+captured output=screen x11=0,0 1280x720
+copied image/png 300x200 bytes=765
+Default off, image copied, no file or directory created
+captured output=screen x11=0,0 1280x720
+copied image/png 300x200 bytes=765
+Matched 2026-12-27_16-36-55.png 765 bytes 81fea834a9723449b275b50568290cc1ce7bcfbca62cf858142c4d877e527251
+captured output=screen x11=0,0 1280x720
+captured output=screen x11=0,0 1280x720
+Esc, right-click and --check preserved the clipboard and directory
+captured output=screen x11=0,0 1280x720
+copied image/png 240x155 bytes=560
+Matched 2026-12-27_16-36-57.png 560 bytes cc82c6d92983604da41d67d80909caef201d6851e8c2b8694a93d55348eded88
+captured output=screen x11=0,0 1280x720
+copied image/png 300x200 bytes=765
+Runtime override, tray capture, reverse selection and disabling passed
+captured output=screen x11=0,0 1280x720
+copied image/png 240x155 bytes=560
+captured output=screen x11=0,0 1280x720
+copied image/png 300x200 bytes=765
+File error and bad config both preserved the originals and still copied the new PNG
+PASS
+captured output=screen x11=0,0 1280x720
+Matched 2026-12-27_16-37-00.png 765 bytes 81fea834a9723449b275b50568290cc1ce7bcfbca62cf858142c4d877e527251
+Clipboard failure still saved under HOME/Pictures/Screenshots. PASS
+
+[wayland-ui.log]
+Qt target [389, 185, 502, 349]
+Settings app id org.waytoys.Waytoys
+Settings geometry 200 80 900 500
+captured output=Virtual-0 logical=0,0,1280,720 pixels=1280x720
+selection x=485 y=290 width=300 height=200
+copied image/png 300x200 bytes=765
+Matched 2026-12-27_16-38-53.png 765 bytes 81fea834a9723449b275b50568290cc1ce7bcfbca62cf858142c4d877e527251
+Settings enabled, folder selection cancelled, button started capture. PASS
+
+[final-debug.log]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.32s
+[final-tests.log]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[final-clippy.log]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s

@@ -1,80 +1,63 @@
 {
-  "stale-control": {
-    "head": "98e567156ba6e7741b87ba2511bf86118f02281f",
-    "time": "2026-12-27T16:59:08+0900",
+  "opacity-final": {
+    "head": "3369d2dfd0f7c010a5d1b2c539cb9259900d7abd",
+    "time": "2026-12-27T16:49:11+0900",
     "command": [
       "scripts/test-x11.py",
       "--xvfb",
       "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
       "--split-monitors",
       "--output",
-      ".artifacts/stale-control/integration",
+      ".artifacts/opacity-final/integration",
       "--binaries",
-      "target/release",
-      "--stale-wayland"
+      "target/release"
     ],
     "hashes": {
-      "crates/waytoys-desktop/src/lib.rs": "2737371cda84f45d0ffdbc7bddde72ad2682feb99de53037a5cbcd9a165a8ac4",
-      "crates/waytoys-paste/src/main.rs": "7f07325050d19b9418c64be5f28a1e5109562e0c393b68c40d1bc9bbf4a798aa",
       "crates/waytoys-runtime/src/main.rs": "892d1495f78fa37a89e5f22fac11e58e7560777aca60851595c3cc405c3a11c0",
       "crates/waytoys-runtime/src/x11.rs": "17758cf6cad3c75eeea218b623fa71fbf134ce2e25ea32d1bb0f913dd46f46d9",
       "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
-      "crates/waytoys-zones-settings/src/lib.rs": "d7918dd17d625a275955605802c2c22f2c288bded2f468262fc017d490ceaf1a",
       "crates/waytoys-zones-settings/src/view.rs": "bce081c0d99d432386536ed7043ba0a4df780b9fb928a693df28c5a84e162a91",
+      "kwin/x11/restore.js": "c7fcfa45935aeeeb26f989beb70d40dde070bdc1079f637eb29cbd1304816eab",
       "kwin/x11/zones.js": "8f7bf44f557f176badb1bb151ea778ab1bf4579e9db5049e5dfe1a032eeac92b",
       "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
-      "scripts/test-x11.py": "85d5de631042a5b827c3b6670b78e2f63afabcbedf3834062722d673a664d636"
+      "scripts/test-x11.py": "ef43818badf2812537c4cbfa35e58cc7a43f0cfe0b6044c731725fa8a1504f5b"
     },
     "results": {
-      "stale_wayland": true
-    }
-  },
-  "stale-first": {
-    "head": "98e567156ba6e7741b87ba2511bf86118f02281f",
-    "time": "2026-12-27T17:01:42+0900",
-    "command": [
-      "scripts/test-x11.py",
-      "--xvfb",
-      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
-      "--split-monitors",
-      "--output",
-      ".artifacts/stale-first/integration",
-      "--binaries",
-      "target/release",
-      "--stale-wayland"
-    ],
-    "hashes": {
-      "crates/waytoys-desktop/src/lib.rs": "92118c9bc72377930c46a70e0b76aac42b8d9f26fbd4ea65611ec548b7f92cf1",
-      "crates/waytoys-paste/src/main.rs": "0de2b074bf9d1c56673ef8afb2b47aad4c823ddb5f4b93f25c7c6b0958e7958d",
-      "crates/waytoys-runtime/src/main.rs": "892d1495f78fa37a89e5f22fac11e58e7560777aca60851595c3cc405c3a11c0",
-      "crates/waytoys-runtime/src/x11.rs": "17758cf6cad3c75eeea218b623fa71fbf134ce2e25ea32d1bb0f913dd46f46d9",
-      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
-      "crates/waytoys-zones-settings/src/lib.rs": "b5044244eea002f1af822eb4377afc3a86aa548a3709277f65a086c107d08bcd",
-      "crates/waytoys-zones-settings/src/view.rs": "bce081c0d99d432386536ed7043ba0a4df780b9fb928a693df28c5a84e162a91",
-      "kwin/x11/zones.js": "8f7bf44f557f176badb1bb151ea778ab1bf4579e9db5049e5dfe1a032eeac92b",
-      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
-      "scripts/test-x11.py": "85d5de631042a5b827c3b6670b78e2f63afabcbedf3834062722d673a664d636"
-    },
-    "results": {
-      "stale_wayland": true,
-      "x11_settings": true,
-      "capture_size": [
-        300,
-        200
+      "zones_snap": [
+        861,
+        16,
+        403,
+        688
       ],
-      "picker_text_paste": {
-        "bytes": 52,
-        "kind": "text",
-        "sha256": "2f6aeeb1c5eadfc5cbefc37f33c6d97b581ae4c07b5af3231c49a0c1220dadcf"
+      "panel_moved_during_drag": [
+        630,
+        16,
+        602,
+        688
+      ],
+      "opacity": {
+        "initial": 0.8,
+        "drag": 0.4,
+        "release_shift": 0.8,
+        "press_shift_again": 0.4,
+        "escape": 0.8,
+        "drop": 0.8,
+        "before_pause": 0.4,
+        "unresponsive": 0.8,
+        "resumed": 0.4,
+        "disabled": 0.8,
+        "before_external": 0.4,
+        "external_after_escape": 0.65,
+        "released_before_external": 0.8,
+        "external_after_disable": 0.4,
+        "preference_off": 0.8,
+        "excluded": 0.8,
+        "before_lock": 0.4,
+        "locked": 0.8,
+        "before_quit": 0.4,
+        "quit": 0.8
       },
-      "picker_image_paste": {
-        "height": 200,
-        "kind": "image",
-        "sha256": "f5a00880461bdda75b5b5262b4bb38e71a5dcf94a534ad008e32a8413ac7bb87",
-        "width": 300
-      },
-      "qt_text_insertion": true,
-      "overlay_selection": "selection output=1 x=100 y=90 width=260 height=330",
+      "clipboard_survives_runtime_exit": true,
       "passed": true
     }
   }

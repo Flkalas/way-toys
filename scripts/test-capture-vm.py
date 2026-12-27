@@ -2,8 +2,8 @@
 """Real VM 700 QMP keyboard/mouse capture tests; run with Windows python3.13.
 
 Requires the installed Capture shortcut and the existing isolated settings-23
-runtime. Only the explicitly named test fixture is opened/closed. PNG artifacts
-are read from the guest clipboard for verification; the product does not save them.
+runtime. Set an isolated capture directory or disable PNG auto-save in that
+profile before running. Verification reads PNG artifacts from the clipboard.
 """
 import argparse
 import hashlib
@@ -215,16 +215,17 @@ def failures_and_lifetime():
     return dict(clipboard_sha256=original,status=status,permission_denied=True,locked_refused=True,standalone=True)
 
 def settings_button():
+    probe=f'python3 {repo}/scripts/kwin-window-probe.py --caption Waytoys --app org.waytoys.Waytoys'
     def settings():
-        return json.loads(guest(f'python3 {repo}/scripts/kwin-window-probe.py --caption Waytoys --app waytoys-settings'))['windows'][0]
+        return json.loads(guest(probe))['windows'][0]
     activate=f'{repo}/target/debug/waytoys-settings --app-config-dir /home/debian/waytoys-test-results/settings-23/app --config-dir /home/debian/waytoys-test-results/settings-23/zones --page capture'
     guest(activate)
-    guest(f'python3 {repo}/scripts/kwin-window-probe.py --caption Waytoys --app waytoys-settings --place 900 15 900 500')
+    guest(f'{probe} --place 900 15 900 500')
     time.sleep(.5)
     before=settings();original=digest()
-    x,y,_,_=before['geometry']
-    # Coordinates observed in settings/screen.png at this fixed window size.
-    input_events('settings-button',move(x+211,y+198)+[button(True),button(False),wait(.7)])
+    x,y,w,_=before['geometry']
+    # The capture button is on the right side of the page heading.
+    input_events('settings-button',move(x+w-80,y+69)+[button(True),button(False),wait(.7)])
     await_capture(True)
     assert guest('qdbus6 org.freedesktop.DBus / org.freedesktop.DBus.NameHasOwner org.waytoys.Settings1')=='false','Settings did not close'
     input_events('settings-cancel',[event_key('esc',True),event_key('esc',False),wait(.3)])

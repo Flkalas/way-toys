@@ -3,7 +3,7 @@
 KDE Plasma의 Wayland와 X11에서 사용하는 데스크톱 도구 모음입니다.
 
 - **Zones**: FancyZones 형태의 영역 기반 창 배치
-- **Capture**: 선택 영역을 이미지로 클립보드에 복사
+- **Capture**: 선택 영역을 클립보드에 복사하고 PNG 파일로 자동 저장
 - **Paste**: 텍스트·이미지 클립보드 기록, 검색과 고정
 - **설정 UI**: 기능 활성화와 설정
 - **Waytoys 공통 UI 호스트**: 모니터별 오버레이와 기능 간 화면·입력 전환
@@ -44,6 +44,8 @@ cargo run -p waytoys-zones --locked -- preview crates/waytoys-zones/examples/cus
 실제 창을 Shift 드래그로 배치하려면 [KWin 연결 설치·실행 방법](docs/zones-runtime.ko.md)에 따라 Wayland에서는 플러그인을 설치하고, X11에서는 바로 설정 창에서 **Zones 사용**을 켭니다. 기본값은 꺼짐입니다. 설정 창을 닫아도 트레이 실행기는 계속 동작합니다.
 
 [영역 캡처 설치·사용법](docs/capture.ko.md)에 따라 `sh scripts/install-capture.sh --shortcut`을 실행하면 **Meta(Windows 키)+Shift+S → 드래그 → 마우스 놓기 → Ctrl+V**로 사용할 수 있습니다. Esc 또는 오른쪽 클릭으로 취소합니다. 트레이의 ‘영역 캡처’와 설정의 ‘캡처’ 페이지에서도 시작할 수 있습니다.
+
+**PNG 자동 저장은 기본으로 켜져 있습니다.** 마우스를 놓으면 사진 폴더 아래 `Screenshots`에 파일을 저장합니다. **설정 → 캡처**에서 저장 폴더를 바꾸거나 **클립보드에 복사할 때 PNG 자동 저장**을 끌 수 있습니다. 이미 꺼 둔 설정은 유지됩니다.
 
 `sh scripts/install-paste.sh --shortcut`을 실행하고 설정의 ‘클립보드 → 기록 수집’을 켭니다. KDE Wayland와 X11에서 **Meta+V → 항목 선택**으로 원래 앱에 붙여넣습니다. 자동 붙여넣기를 사용할 수 있는 창이 없으면 선택한 내용을 복사합니다. 고정한 항목은 재시작과 최근 기록 정리 후에도 남으며 캡처한 PNG도 기록에 들어갑니다. [클립보드 기록 설치·사용법](docs/paste.ko.md)
 

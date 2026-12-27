@@ -683,6 +683,13 @@ exec {shlex.quote(real_systemd)} "$@"
             else:
                 assert capture.wait(timeout=8) == 0
             png = run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
+            saved = work/'Pictures/Screenshots'
+            files = list(saved.glob('*.png'))
+            assert len(files) == 1 and files[0].read_bytes() == png
+            assert files[0].stat().st_mode & 0o077 == 0
+            capture_settings = work/'app/capture.json'
+            assert not capture_settings.exists()
+            results['capture_auto_saved_by_default'] = True
             (out/'captured.png').write_bytes(png)
             with Image.open(out/'captured.png') as im:
                 assert im.size == (300,200), im.size
@@ -700,9 +707,11 @@ exec {shlex.quote(real_systemd)} "$@"
             run('xdotool', 'key', 'Escape')
             assert cancel.wait(timeout=5) == 0
             assert png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
+            assert list(saved.glob('*.png')) == files
             results['capture_cancel_preserves_clipboard'] = True
             def unchanged_png():
-                return png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout
+                return (list(saved.glob('*.png')) == files and files[0].read_bytes() == png
+                        and png == run('xclip', '-selection', 'clipboard', '-out', '-target', 'image/png').stdout)
             checked = run(binaries/'waytoys-capture', '--check')
             results['capture_check'] = checked.stdout.decode().strip()
             assert 'x11=0,0 1280x720' in results['capture_check'] and unchanged_png()
@@ -866,6 +875,8 @@ exec {shlex.quote(real_systemd)} "$@"
                 geometry([400,100,500,320])
                 time.sleep(.3)
                 screenshot('split-before')
+                custom = work/'선택한 폴더'
+                capture_settings.write_text(json.dumps({'directory': str(custom)}))
                 capture = start('capture-split', binaries/'waytoys-capture')
                 wait_for(lambda: window('waytoys-capture'))
                 run('xdotool', 'mousemove', '600', '150', 'mousedown', '1', 'mousemove', '800', '300', 'mouseup', '1')
@@ -874,7 +885,23 @@ exec {shlex.quote(real_systemd)} "$@"
                 with Image.open(out/'captured-split.png') as im, Image.open(out/'split-before.png') as original:
                     assert im.size == (200,150)
                     assert im.convert('RGB').tobytes() == original.crop((600,150,800,300)).convert('RGB').tobytes()
+                custom_files = list(custom.glob('*.png'))
+                assert len(custom_files) == 1 and custom_files[0].read_bytes() == (out/'captured-split.png').read_bytes()
+                assert list(saved.glob('*.png')) == files
                 results['cross_monitor_capture'] = True
+                results['capture_custom_folder'] = True
+                capture_settings.write_text(json.dumps({'directory': str(custom), 'auto_save': False}))
+                capture = start('capture-no-file', binaries/'waytoys-capture')
+                wait_for(lambda: window('waytoys-capture'))
+                run('xdotool', 'mousemove', 800, 300, 'mousedown', 1, 'mousemove', 560, 140, 'mouseup', 1)
+                assert capture.wait(timeout=8) == 0
+                clip = run('xclip','-selection','clipboard','-out','-target','image/png').stdout
+                (out/'captured-no-file.png').write_bytes(clip)
+                with Image.open(out/'captured-no-file.png') as im, Image.open(out/'split-before.png') as original:
+                    assert im.size == (240,160)
+                    assert im.convert('RGB').tobytes() == original.crop((560,140,800,300)).convert('RGB').tobytes()
+                assert list(custom.glob('*.png')) == custom_files and list(saved.glob('*.png')) == files
+                results['capture_opt_out'] = True
 
                 # Moving with both modifiers across the monitor boundary
                 # starts a fresh selection on the destination layout.

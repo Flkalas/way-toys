@@ -1,77 +1,27 @@
 {
-  "editor-control": {
-    "head": "45e170cc77583babba1a69b969403df377f546fd",
-    "time": "2026-12-27T17:20:30+0900",
-    "command": [
-      "scripts/test-x11.py",
-      "--xvfb",
-      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
-      "--split-monitors",
-      "--output",
-      ".artifacts/editor-control/integration",
-      "--binaries",
-      "target/release"
-    ],
+  "toggle-control": {
+    "head": "df0a09ba8c707a0eae8c9c4ccb256212e5130c12",
+    "time": "2026-12-27T17:09:05+0900",
+    "command": ["scripts/test-x11.py", "--xvfb", "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb", "--split-monitors", "--output", ".artifacts/toggle-control/integration", "--binaries", "target/release", "--kglobalacceld", "/usr/lib/x86_64-linux-gnu/libexec/kglobalacceld"],
     "hashes": {
-      "crates/waytoys-runtime/src/main.rs": "892d1495f78fa37a89e5f22fac11e58e7560777aca60851595c3cc405c3a11c0",
-      "crates/waytoys-runtime/src/x11.rs": "17758cf6cad3c75eeea218b623fa71fbf134ce2e25ea32d1bb0f913dd46f46d9",
-      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
-      "crates/waytoys-zones-editor/src/x11.rs": "d28ec63d37247642f71dd3c9f91aabb64cfdaed7b64c11448b3e679772078044",
-      "crates/waytoys-zones-settings/src/view.rs": "bce081c0d99d432386536ed7043ba0a4df780b9fb928a693df28c5a84e162a91",
-      "kwin/x11/zones.js": "8f7bf44f557f176badb1bb151ea778ab1bf4579e9db5049e5dfe1a032eeac92b",
+      "crates/waytoys-paste/src/paste_target.rs": "fdc52b56a495a8a1ea450b36347624dd1dbaa64bb61af20bb678a1543d9c312b",
+      "crates/waytoys-paste/src/paste_target/x11.rs": "e31cd91103bf0555b461dc6478e10c6acf8bf0c1c62b20315dc12fce5fcd12de",
+      "crates/waytoys-paste/src/picker.rs": "61512f0901f7195c3bbbfed8f7b28591c5cd232d2c6a3b8659f5d4d1a118824f",
+      "scripts/install-capture.py": "54e8e2cd9eec7fca0354dcedbed62e41793871fb62f958902e45204dd03fe134",
+      "scripts/install-paste.py": "23866fd01b56614297b9c914c33d795b84f73dd71f6cd32e48692bafc38f6b96",
       "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
-      "scripts/test-x11.py": "e4c23523cdca118b72e7b0bf05a8e1ce12bbf6dade2622b22ee79bf84f0c013a"
+      "scripts/test-tray-action.py": "c60046b49544c7a4f71356841e1ca285f679e3b0ff40e313c540dafbed24132f",
+      "scripts/test-x11.py": "c30c891d275c7c579423bf7fd1fd0962229a9a71b0fa57217824c2cf55aa87e7",
+      "scripts/waytoys_shortcuts.py": "8d96f31c3b6dba463924bd9d790311b3b50b4fdece86a517838ae1b49d28ac41"
     },
     "results": {
-      "split_editor": {
-        "cancelled_divider": [
-          4333,
-          2333,
-          3334
-        ]
-      }
-    }
-  },
-  "editor-first": {
-    "head": "45e170cc77583babba1a69b969403df377f546fd",
-    "time": "2026-12-27T17:21:05+0900",
-    "command": [
-      "scripts/test-x11.py",
-      "--xvfb",
-      "/home/mark/Sources/way-toys-x11/../way-toys/.artifacts/x11-tools/usr/bin/Xvfb",
-      "--split-monitors",
-      "--output",
-      ".artifacts/editor-first/integration",
-      "--binaries",
-      "target/release"
-    ],
-    "hashes": {
-      "crates/waytoys-runtime/src/main.rs": "892d1495f78fa37a89e5f22fac11e58e7560777aca60851595c3cc405c3a11c0",
-      "crates/waytoys-runtime/src/x11.rs": "17758cf6cad3c75eeea218b623fa71fbf134ce2e25ea32d1bb0f913dd46f46d9",
-      "crates/waytoys-runtime/src/zones.rs": "838f3b1fb7af9d0eb6dc031b4768924bca7cbde4707d233b9d8943ea4613a99a",
-      "crates/waytoys-zones-editor/src/x11.rs": "da8c1528b4665f9472a6d7aaf795eaa713c1bc3bca4dfbe5363ad4c9ce091c31",
-      "crates/waytoys-zones-settings/src/view.rs": "bce081c0d99d432386536ed7043ba0a4df780b9fb928a693df28c5a84e162a91",
-      "kwin/x11/zones.js": "8f7bf44f557f176badb1bb151ea778ab1bf4579e9db5049e5dfe1a032eeac92b",
-      "scripts/kwin-window-probe.py": "fa4ae19e1aebfb72a06321db4ec9087c0616d8805fe2ef132074f6207f83773f",
-      "scripts/test-x11.py": "e4c23523cdca118b72e7b0bf05a8e1ce12bbf6dade2622b22ee79bf84f0c013a"
-    },
-    "results": {
-      "split_editor": {
-        "cancelled_divider": [
-          3333,
-          3333,
-          3334
-        ],
-        "saved_divider": [
-          4333,
-          2333,
-          3334
-        ],
-        "switch_discard": true,
-        "read_only_preview": true,
-        "removed_output_unchanged": true
-      },
-      "passed": true
+      "shortcuts_before": {"Meta+V": [], "Meta+Shift+S": [["org.kde.spectacle.desktop", "_launch"]]},
+      "paste_backup": [],
+      "after_paste": {"Meta+V": [["org.waytoys.Paste.desktop", "_launch"]], "Meta+Shift+S": [["org.kde.spectacle.desktop", "_launch"]]},
+      "capture_backup": [{"action": ["org.kde.spectacle.desktop", "_launch", "Spectacle", "Spectacle"], "before": [16777225, 301989971], "installed": [16777225]}],
+      "after_capture": {"Meta+V": [["org.waytoys.Paste.desktop", "_launch"]], "Meta+Shift+S": [["org.waytoys.Capture.desktop", "_launch"]]},
+      "shortcuts_assigned": {"Meta+V": [["org.waytoys.Paste.desktop", "_launch"]], "Meta+Shift+S": [["org.waytoys.Capture.desktop", "_launch"]]},
+      "tray": ["open", "settings", "capture"]
     }
   }
 }

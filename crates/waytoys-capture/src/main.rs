@@ -1,6 +1,7 @@
 mod backend;
 mod image;
 mod overlay;
+mod save;
 mod x11;
 use std::{
     error::Error,
@@ -31,7 +32,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         [arg] if arg == "--check" => true,
         [arg] if arg == "--help" || arg == "-h" => {
             println!(
-                "waytoys-capture [--check]\n드래그한 영역을 PNG 이미지로 클립보드에 복사합니다. Esc 또는 오른쪽 클릭: 취소.\n--check: 화면 획득만 확인하며 클립보드를 바꾸지 않습니다."
+                "waytoys-capture [--check]\n드래그한 영역을 클립보드에 복사하고 기본적으로 PNG 파일도 저장합니다. 설정에서 자동 저장을 끌 수 있습니다.\nEsc 또는 오른쪽 클릭: 취소.\n--check: 화면 획득만 확인하며 복사하거나 저장하지 않습니다."
             );
             return Ok(());
         }
@@ -91,15 +92,17 @@ fn run() -> Result<(), Box<dyn Error>> {
         "org.freedesktop.DBus",
     )?;
     let runtime: bool = dbus.call("NameHasOwner", &("org.waytoys.Runtime1",))?;
-    if runtime {
+    let runtime_status: Option<String> = if runtime {
         let p = Proxy::new(
             &bus,
             "org.waytoys.Runtime1",
             "/Waytoys",
             "org.waytoys.Runtime1",
         )?;
-        let _: String = p.call("SuspendForCapture", &("",))?;
-    }
+        Some(p.call("SuspendForCapture", &("",))?)
+    } else {
+        None
+    };
     // Let the invoking tray menu or settings-window minimize animation finish.
     std::thread::sleep(Duration::from_millis(200));
     let image = match waytoys_desktop::Session::current()? {
@@ -114,13 +117,37 @@ fn run() -> Result<(), Box<dyn Error>> {
         if stop.load(Ordering::Relaxed) {
             return Ok(());
         }
-        backend::clipboard(&png)?;
-        println!(
-            "copied image/png {}x{} bytes={}",
-            image.width,
-            image.height,
-            png.len()
-        );
+        let copied = backend::clipboard(&png);
+        if copied.is_ok() {
+            println!(
+                "copied image/png {}x{} bytes={}",
+                image.width,
+                image.height,
+                png.len()
+            );
+        }
+        if stop.load(Ordering::Relaxed) {
+            return Ok(copied?);
+        }
+        match (copied, save::auto_save(runtime_status.as_deref(), &png)) {
+            (Ok(()), Ok(_)) => {}
+            (Ok(()), Err(e)) => {
+                return Err(
+                    format!("클립보드에 복사했지만 PNG 자동 저장에 실패했습니다. {e}").into(),
+                );
+            }
+            (Err(e), Ok(None)) => return Err(e.into()),
+            (Err(e), Ok(Some(path))) => {
+                return Err(format!(
+                    "{}에 저장했지만 클립보드에 복사하지 못했습니다. {e}",
+                    path.display()
+                )
+                .into());
+            }
+            (Err(copy), Err(save)) => {
+                return Err(format!("{copy}\nPNG 자동 저장 실패: {save}").into());
+            }
+        }
     }
     Ok(())
 }

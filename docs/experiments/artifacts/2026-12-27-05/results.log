@@ -1,0 +1,38 @@
+[release.log]
+    Finished `release` profile [optimized] target(s) in 1m 18s
+[debug.log]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.53s
+[tests.log]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.35s
+test tests::omitted_flag_uses_default_without_changing_directory ... ok
+test tests::enabled_by_default_and_explicit_opt_out_preserves_directory ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[clippy.log]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.94s
+[x11.log]
+Control: previous X11 release copied without saving
+Matched 2026-12-27_17-09-56.png 765 bytes 81fea834a9723449b275b50568290cc1ce7bcfbca62cf858142c4d877e527251
+x11 saved the first capture without writing settings. Esc and --check did not save
+UI checked at first open and unchecked after saving and reopening
+Matched 2026-12-27_17-10-04.png 765 bytes 81fea834a9723449b275b50568290cc1ce7bcfbca62cf858142c4d877e527251
+x11 explicit false skipped the file and omitted flag saved to the custom folder. PASS
+[wayland.log]
+Matched 2026-12-27_17-10-05.png 765 bytes 81fea834a9723449b275b50568290cc1ce7bcfbca62cf858142c4d877e527251
+wayland saved the first capture without writing settings. Esc and --check did not save
+Matched 2026-12-27_17-10-08.png 765 bytes 81fea834a9723449b275b50568290cc1ce7bcfbca62cf858142c4d877e527251
+wayland explicit false skipped the file and omitted flag saved to the custom folder. PASS
+[integration.log]
+X11 integration passed
+[integration/results.json]
+{"capture_auto_saved_by_default": true, "capture_size": [300, 200], "capture_cancel_preserves_clipboard": true, "cross_monitor_capture": true, "passed": true}
